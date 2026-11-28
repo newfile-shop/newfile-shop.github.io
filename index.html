@@ -502,15 +502,14 @@ footer .fcol>b,footer .fcol summary{color:#fff!important}
 
 /* 10.5 · galería, puntos y pack dentro de la portada nueva */
 main>.hero .nf-galeria{display:flex!important;flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:0;margin:8px 0;padding:0;border:1.5px solid #7a55ff;border-radius:14px;background:#14152ad9;max-width:560px;overflow:hidden}
-main>.hero .nf-galeria a{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;align-items:center;min-height:40px;padding:7px 11px;color:#fff;text-decoration:none;font-size:13.5px;line-height:1.35}
-main>.hero .nf-galeria a i{font-style:normal;font-size:17px}main>.hero .nf-galeria em{font-style:normal;opacity:.75}
-main>.hero .nf-galeria a.nf-artista{border-top:1px solid #7a55ff66;background:#7a55ff2e}main>.hero .nf-galeria a.nf-artista b{color:#d3c5ff}main>.hero .nf-galeria a.nf-puntos{border-top:1px solid #7a55ff66;background:#e5ff4214}main>.hero .nf-galeria a.nf-puntos b{color:#e5ff42}
+main>.hero .nf-galeria .nf-gallery-note{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;align-items:center;min-height:40px;padding:7px 11px;color:#fff;text-decoration:none;font-size:13.5px;line-height:1.35}
+main>.hero .nf-galeria .nf-gallery-note i{font-style:normal;font-size:17px}main>.hero .nf-galeria em{font-style:normal;opacity:.75}
 main>.hero .wrap .wp10-pack{grid-column:1/-1;max-width:760px}
 main>.hero .wrap .wp11-como{grid-column:1/-1;color:#e5ff42;text-align:left}
 #homeGars .wp9-hd{position:absolute;left:10px;right:8px;bottom:26px;font-size:11px;line-height:1.2;color:#cfcbe3;text-align:left;pointer-events:none}
 #homeGars [data-start]{position:relative}
 @media(max-width:760px){
-  main>.hero .nf-galeria{margin:6px 0}main>.hero .nf-galeria a{font-size:11.5px;line-height:1.28;padding:5px 9px;min-height:34px;gap:6px}main>.hero .nf-galeria a i{font-size:14px}
+  main>.hero .nf-galeria{margin:6px 0}main>.hero .nf-galeria .nf-gallery-note{font-size:11.5px;line-height:1.28;padding:5px 9px;min-height:34px;gap:6px}main>.hero .nf-galeria .nf-gallery-note i{font-size:14px}
   main>.hero .wrap>div>.nf-galeria,main>.hero .wrap .nf-galeria{order:2!important}
   main>.hero .wrap .wp10-pack{order:6!important}main>.hero .wrap .wp11-como{order:6!important}
 }
@@ -556,7 +555,7 @@ html main>.hero .wrap .wz-ways a#wayHelp.wz-way::after,html main>.hero .wrap .wz
   main>.hero .wrap .wz-ways .wz-way.main{min-height:48px!important;padding-left:18px!important;padding-right:18px!important}
   main>.hero .wrap .wz-ways a.wz-way.main:not([hidden]){padding-inline:10px!important}
   main>.hero .wrap .wz-ways a.wz-way.main::after{margin-left:5px}
-  main>.hero .nf-galeria a{font-size:12.5px!important;padding:8px 11px!important}
+  main>.hero .nf-galeria .nf-gallery-note{font-size:12.5px!important;padding:8px 11px!important}
 }
 
 /* 10.8 · «o elige uno…»: pistacho un poco más oscuro que el botón, con un aura suave de pistacho claro */
@@ -785,7 +784,7 @@ header.top nav .cr-nav{order:5}
 
 <style id="nf-inspiracion">
 .nf-ref{margin:9px 0 16px;padding:14px;border:1px solid var(--line);border-radius:16px;background:color-mix(in srgb,var(--brand) 8%,var(--card));color:var(--ink)}
-.nf-gallery-search{margin:12px 0;display:grid;gap:5px;max-width:420px}.nf-gallery-search label{font-weight:700}.nf-gallery-search input{min-height:44px;border-radius:12px}.nf-gallery-search:has(input:placeholder-shown) #nfGalleryStatus{display:none}
+.nf-gallery-search{margin:12px 0;display:grid;gap:5px;max-width:420px}.nf-gallery-search label{font-weight:700}.nf-gallery-search input{min-height:44px;border-radius:12px}.nf-gallery-field{position:relative}.nf-gallery-field input{width:100%;padding-inline-end:72px}.nf-gallery-field input::-webkit-search-cancel-button{appearance:none}.nf-gallery-clear{position:absolute;right:4px;top:2px;min-height:40px;border:0;border-radius:8px;padding:0 9px;color:var(--ink2);background:none;font:inherit;font-size:12px;font-weight:700;cursor:pointer}.nf-gallery-clear[hidden]{display:none}#nfGalleryStatus{display:block;margin:8px 0 12px}#tags .chip:focus-visible,.nf-gallery-clear:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
 .nf-ref h3{margin:0 0 4px;font-size:17px;letter-spacing:-.025em}
 .nf-ref p{margin:0 0 10px}
 .nf-ref-choice{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center}
@@ -809,6 +808,14 @@ header.top nav .cr-nav{order:5}
 #pkDlg .pk-actions .btn{min-height:44px}
 </style>
 <style id="nf-art-style">
+#nfArtCatalog[hidden],#nfArtCatalog .nf-art-work[hidden],#grid[hidden],#viewSeg[hidden]{display:none!important}
+@media(max-width:760px){
+  #tags{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%;gap:7px}
+  #tags .chip{white-space:normal;min-height:44px;padding:6px}
+  header.top #cartBtn,#fab{display:none!important}
+  body:has(#tabbar [data-sec=disenos].on) #wpdFab{width:46px!important;height:46px!important;min-width:0!important;padding:0!important}
+  body:has(#tabbar [data-sec=disenos].on) #wpdFab span:last-child{display:none!important}
+}
 .nf-art{margin:18px 0;padding:16px;border:1px solid var(--line);border-radius:18px;background:color-mix(in srgb,var(--brand) 7%,var(--card));color:var(--ink)}
 .nf-art[data-art-accent]{--art-accent:var(--brand);border-block-start:4px solid var(--art-accent);background:color-mix(in srgb,var(--art-accent) 12%,var(--card))}
 .nf-art[data-art-accent=burdeos]{--art-accent:#a7446e}.nf-art[data-art-accent=crema]{--art-accent:#c5a36b}.nf-art[data-art-accent=verde]{--art-accent:#628c54}.nf-art[data-art-accent=azul]{--art-accent:#527dce}
@@ -900,12 +907,15 @@ header.top nav .cr-nav{order:5}
 
 <section class="s" id="disenos"><div class="wrap">
   <h2>Diseños</h2><p class="sub">Toca uno para verlo en tu prenda y en el color que quieras.</p>
-<div class="nf-gallery-search"><label for="nfGalleryQuery">Buscar en Diseños</label><input type="search" id="nfGalleryQuery" class="t" maxlength="80" placeholder="Busca por título, estilo o artista" autocomplete="off" aria-controls="grid"><span id="nfGalleryStatus" class="note" role="status"></span></div>
-  <div class="gbar"><div class="chips" id="tags"></div><div class="seg" id="viewSeg" role="group" aria-label="Cómo ver los diseños"><button aria-pressed="true" data-v="on">En prenda</button><button aria-pressed="false" data-v="off">Solo diseño</button></div></div>
+<div class="nf-gallery-search"><label for="nfGalleryQuery">Buscar en Diseños</label><div class="nf-gallery-field"><input type="search" id="nfGalleryQuery" class="t" maxlength="80" placeholder="Título, estilo o artista" autocomplete="off" aria-controls="grid nfArtCatalog"><button type="button" id="nfGalleryClear" class="nf-gallery-clear" hidden>Limpiar</button></div></div>
+  <div class="gbar"><div class="chips" id="tags" role="group" aria-label="Colecciones"></div><div class="seg" id="viewSeg" role="group" aria-label="Cómo ver los diseños"><button aria-pressed="true" data-v="on">En prenda</button><button aria-pressed="false" data-v="off">Solo diseño</button></div></div>
+  <p id="nfGalleryStatus" class="note" role="status"></p>
+  <div class="grid" id="grid"></div>
 <div class="nf-art" id="nfArtPublicProfile" hidden></div><div class="nf-art" id="nfArtHighlight" hidden></div><section class="nf-art" id="nfArtCatalog" hidden></section>
 <section class="nf-art" id="tus-disenos-propios" aria-labelledby="nfArtJoinTitle">
   <h3 id="nfArtJoinTitle">Tus diseños propios</h3>
   <p><strong>Gana dinero publicando tu arte en NEW FILE.</strong> Si aprobamos tu obra y acordamos publicarla, cobras en euros el importe pactado por cada venta confirmada.</p>
+  <details><summary>Cómo funciona la colaboración</summary>
   <p>El programa es para mayores de edad que crean obras originales a mano, sin IA generativa. Puedes enviar tu primera obra sin hacer ningún pedido. El programa de puntos funciona por separado.</p>
   <p><strong>Consulta el historial privado de tus obras.</strong> Podrás ver los pedidos con tus obras, las ventas registradas, las cancelaciones, las devoluciones y tus liquidaciones. Las devoluciones pueden ajustar tu saldo según el acuerdo con el taller.</p>
   <ol class="nf-art-steps">
@@ -914,9 +924,9 @@ header.top nav .cr-nav{order:5}
     <li><b>3. Acordamos cuánto cobras</b><span>Antes de publicar, decides con el taller dónde se puede estampar y cuánto ganas por venta.</span></li>
   </ol>
   <p class="note">Primero envías tu solicitud aquí. Después puedes abrir WhatsApp con su referencia para hablar con el taller.</p>
+  </details>
   <div id="nfHandmade"><details><summary class="btn" data-art-open>Empezar mi inscripción</summary><div id="nfArtPanel"></div></details></div>
 </section>
-  <div class="grid" id="grid"></div>
 </div></section>
 
 <section class="s" id="personaliza"><div class="wrap">
@@ -1501,7 +1511,7 @@ function nfCerrar(){var p=document.getElementById('personaliza');if(!p||!NF.abie
 window.addEventListener('popstate',function(){if(NF.abierta&&!(history.state&&history.state.nf))nfCerrar()});
 document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('#nfVolver,[data-draftgo],[data-edititem],[data-herogo],a[href="#personaliza"]');if(!t)return;
   if(t.id==='nfVolver'){if(history.state&&history.state.nf)history.back();else nfCerrar();return}
-  if(t.tagName==='A'&&!t.hasAttribute('data-herogo')){if(!NF.abierta){e.preventDefault();var l=document.getElementById('homeGars');if(l)l.scrollIntoView({block:'start'})}return}
+  if(t.tagName==='A'&&!t.hasAttribute('data-herogo')){e.preventDefault();nfAbrir();wzGo(1);document.getElementById('personaliza').scrollIntoView({block:'start'});return}
   nfAbrir()},true);
 /* el Diseñador abre la prenda en cuanto cambia algo de ella */
 setTimeout(function(){var D=window.WPDIS;if(!D)return;['set','ir','cara','texto','place','size','qty','restaura','recupera','mira','anadir'].forEach(function(k){var f=D[k];if(typeof f==='function')D[k]=function(){nfAbrir();return f.apply(this,arguments)}})},0);
@@ -1592,6 +1602,7 @@ document.addEventListener('click',function(e){
 });
 
 $('#nfGalleryQuery').addEventListener('input',renderGrid);
+$('#nfGalleryClear').addEventListener('click',function(){var input=$('#nfGalleryQuery');input.value='';renderGrid();input.focus()});
 
 /* Arte hecho a mano: la capacidad aparece tras instalar la migración. Pruebas privadas. */
 var NF_ART={available:false,loading:false,checked:false,totals:Object.create(null),month:Object.create(null),works:[]};
@@ -1653,6 +1664,16 @@ function artChoiceLabel(choice){
   var fee=Number.isInteger(choice.fee_cents)?' + '+eur(choice.fee_cents/100):' + '+(choice.fee_basis_points/100).toLocaleString('es-ES')+' % de la prenda';
   return garment+' · '+zone+' · '+(choice.width_mm/10).toLocaleString('es-ES')+' cm'+fee;
 }
+function nfFilterHandmade(query){
+  var box=$('#nfArtCatalog'),cards=[].slice.call(box.querySelectorAll('.nf-art-work'));
+  var eligible=ui.tag===''||ui.tag==='__handmade';
+  var count=0;cards.forEach(function(card){
+    card.hidden=!eligible||!query.split(/\s+/).every(function(term){return card.dataset.search.includes(term)});
+    if(!card.hidden)count++;
+  });
+  box.hidden=!count;
+  return count;
+}
 function artCatalogLoad(){
   var box=$('#nfArtCatalog'),handle=nfPublicQuery.get('taller');
   if(!box)return;
@@ -1665,7 +1686,7 @@ function artCatalogLoad(){
     if(handle)artProfileTheme(box,rows[0].ef_art_profiles?.public_data||{});
     box.innerHTML='<h3>'+(handle?'Diseños propios de este artista':'Obras hechas a mano')+'</h3><div class="grid">'+rows.map(function(x){
       var p=x.ef_art_profiles||{},choices=x.choices||[],nombre=(p.public_data||{}).display_name||('@'+(p.handle||''));
-      return '<article class="card nf-art-work"><img class="nf-artwork" src="'+esc(x.artwork)+'" alt="" loading="lazy">'+
+      return '<article class="card nf-art-work" data-search="'+esc(nfSearchKey([x.title,nombre,p.handle].join(' ')))+'"><img class="nf-artwork" src="'+esc(x.artwork)+'" alt="" loading="lazy">'+
         '<div><h4>'+esc(x.title)+'</h4><a href="?taller='+encodeURIComponent(p.handle)+'#disenos">Por '+esc(nombre)+'</a>'+
         artSalesLabel(x.gallery_id)+'<label class="f">Prenda y zona autorizadas<select class="t">'+choices.map(function(c,i){
           return '<option value="'+i+'">'+esc(artChoiceLabel(c))+'</option>';
@@ -1683,6 +1704,7 @@ function artCatalogLoad(){
       };
       select.addEventListener('change',paint);paint();
     });
+    renderGrid();
   }).catch(function(){});
 }
 
@@ -1909,13 +1931,13 @@ document.addEventListener('click',function(e){
 });
 window.addEventListener('storage',function(e){if(e.key===CRK&&$('#nfHandmade details').open)artFormPanel()});
 
-function renderGrid(){artCheckAvailability();artHighlight();nfReferenceProfile();nfReferenceRender();var tags=[];G.forEach(function(d){(d.tags||[]).forEach(function(t){if(tags.indexOf(t)<0)tags.push(t)})});
-  var hasCr=G.some(function(d){return !!crBy(d)});
-  var comu=hasCr||crOn(),chip=function(k,t){return '<button class="chip" data-tag="'+esc(k)+'" aria-pressed="'+(k?ui.tag===k:!ui.tag)+'">'+esc(t)+'</button>'};
-  $('#tags').innerHTML=[chip('','Todos'),chip('__nf','Colección NEW FILE')].concat(comu?[chip('__crea','⭐ Diseños de la comunidad')]:[]).concat(tags.map(function(t){return chip(t,t)})).join('');
+function renderGrid(){artCheckAvailability();artHighlight();nfReferenceProfile();nfReferenceRender();
+  var chip=function(k,t){return '<button class="chip" data-tag="'+esc(k)+'" aria-pressed="'+(k?ui.tag===k:!ui.tag)+'">'+esc(t)+'</button>'};
+  $('#tags').innerHTML=[chip('','Todos'),chip('__nf','NEW FILE'),chip('__crea','Comunidad · puntos'),chip('__handmade','Artistas · diseño propio')].join('');
   crHead();
-  var L=G.filter(function(d){return !ui.tag||(ui.tag==='__nf'?!packDeArtista(d):ui.tag==='__crea'?!!crBy(d):ui.tag.indexOf('__a:')===0?'__a:'+crKey(d)===ui.tag:(d.tags||[]).indexOf(ui.tag)>-1)});
-  var query=nfSearchKey($('#nfGalleryQuery').value).trim();
+  var L=G.filter(function(d){return !ui.tag||(ui.tag==='__handmade'?false:ui.tag==='__nf'?!packDeArtista(d):ui.tag==='__crea'?!!crBy(d):ui.tag.indexOf('__a:')===0?'__a:'+crKey(d)===ui.tag:(d.tags||[]).indexOf(ui.tag)>-1)});
+  var search=$('#nfGalleryQuery');$('#nfGalleryClear').hidden=!search.value;
+  var query=nfSearchKey(search.value).trim();
   if(query){
     var terms=query.split(/\s+/);
     L=L.filter(function(d){
@@ -1923,11 +1945,15 @@ function renderGrid(){artCheckAvailability();artHighlight();nfReferenceProfile()
       return terms.every(function(word){return index.includes(word)});
     });
   }
-  $('#nfGalleryStatus').textContent=query?(L.length===1?'1 diseño encontrado':L.length+' diseños encontrados'):'';
-  $('#grid').innerHTML=!L.length&&query?'<p class="empty" style="grid-column:1/-1">No hay diseños que coincidan en esta colección. Prueba otra palabra o cambia de colección.</p>':L.length?L.map(function(d){var gs=garsOf(d),g=gs[0],C=colorsOf(g),ci=Math.max(0,C.findIndex(function(c){return c[0]===d.color})),c=C[ci];
+  var handmade=nfFilterHandmade(query),count=L.length+handmade;
+  if(ui.tag||query)$('#nfArtHighlight').hidden=true;
+  $('#nfGalleryStatus').textContent=count?(count===1?'1 diseño disponible':count+' diseños disponibles'):(query?'Sin resultados':'Aún no hay obras publicadas en esta colección');
+  $('#grid').hidden=!L.length&&handmade>0;
+  $('#grid').innerHTML=!L.length&&query&&!handmade?'<p class="empty" style="grid-column:1/-1">No hay diseños que coincidan en esta colección. Prueba otra palabra o cambia de colección.</p>':L.length?L.map(function(d){var gs=garsOf(d),g=gs[0],C=colorsOf(g),ci=Math.max(0,C.findIndex(function(c){return c[0]===d.color})),c=C[ci];
     var from=Math.min.apply(null,gs.map(function(x){return priceOf(x,d)}));
     return '<button class="card" data-open="'+esc(d.id)+'" aria-label="'+esc(d.title)+'"><div class="pic" style="background:'+(ui.view==='on'?bgFor(c[1]):'#fff')+'">'+(d.isNew?'<span class="new">Nuevo</span>':'')+(ui.view==='on'?mock(d,g,ci):'<img class="solo" src="'+esc(d.img)+'" alt="" loading="lazy">')+'</div>'+
-      '<div class="inf"><div><h3>'+esc(d.title)+'</h3>'+artSalesLabel(d.id)+(crBy(d)?'<small class="cr-by">por @'+esc(crBy(d))+'</small>':'')+'<div class="dots">'+C.slice(0,6).map(function(x){return '<i style="background:'+x[1]+'"></i>'}).join('')+'</div></div><div class="pr"><small>desde</small>'+eur(from)+'</div></div></button>'}).join(''):'<div class="empty wz-empty" style="grid-column:1/-1"><span class="wz-pic">'+garSvg('tee','#17181c','',false,'front')+'</span><b>'+(ui.tag==='__crea'?'Aquí encontrarás los diseños de la comunidad':ui.tag==='__nf'?'Aquí encontrarás la colección NEW FILE':'Estrena tú el primero')+'</b><p>'+(ui.tag==='__crea'?'Diseños de otras personas que se han sumado al sistema de puntos. El tuyo puede ser de los primeros.':ui.tag==='__nf'?'Nuestros diseños propios. Muy pronto los primeros.':'Muy pronto verás aquí la colección NEW FILE y los diseños de la comunidad. Mientras tanto, crea el tuyo.')+'</p><a class="btn" href="#personaliza">Crear el mío</a>'+(ui.tag==='__crea'&&crOn()?'<a class="btn alt" href="#gana-puntos">Cómo funcionan los puntos</a>':'')+(waLink('Hola 👋 Avisadme cuando haya diseños nuevos')?'<a class="btn alt" target="_blank" rel="noopener" href="'+esc(waLink('Hola 👋 Avisadme cuando haya diseños nuevos'))+'">Avisadme por WhatsApp</a>':'')+'</div>';$('#viewSeg').style.display=G.length?'':'none';
+      '<div class="inf"><div><h3>'+esc(d.title)+'</h3>'+artSalesLabel(d.id)+(crBy(d)?'<small class="cr-by">por @'+esc(crBy(d))+'</small>':'')+'<div class="dots">'+C.slice(0,6).map(function(x){return '<i style="background:'+x[1]+'"></i>'}).join('')+'</div></div><div class="pr"><small>desde</small>'+eur(from)+'</div></div></button>'}).join(''):'<div class="empty wz-empty" style="grid-column:1/-1"><b>'+(ui.tag==='__handmade'?'Todavía no hay obras de artistas':ui.tag==='__crea'?'Todavía no hay diseños de la comunidad':ui.tag==='__nf'?'Todavía no hay diseños de NEW FILE':'Estamos preparando la galería')+'</b>'+
+    (ui.tag==='__handmade'?'<a class="btn alt" href="#tus-disenos-propios">Presentar mi obra</a>':ui.tag==='__crea'&&crOn()?'<a class="btn alt" href="#gana-puntos">Cómo funcionan los puntos</a>':'')+'</div>';$('#viewSeg').hidden=!L.length;
   if(nfDesignPending&&G.some(function(d){return d.id===nfDesignPending})){var ownLink=nfDesignPending;nfDesignPending=null;setTimeout(function(){openProd(ownLink)},0)}
   var ig=$('#insta');if(S.instagram&&G.length){ig.hidden=false;$('#igBtn').href='https://instagram.com/'+S.instagram.replace('@','');$('#igBtn').textContent='Ver @'+S.instagram.replace('@','')+' en Instagram';
     $('#igGrid').innerHTML=G.slice(0,6).map(function(d,i){var g=garsOf(d)[i%garsOf(d).length],C=colorsOf(g),ci=i%C.length;return '<a href="https://instagram.com/'+esc(S.instagram.replace('@',''))+'" target="_blank" rel="noopener" style="background:'+bgFor(C[ci][1])+'" aria-label="'+esc(d.title)+' en Instagram">'+mock(d,g,ci)+'</a>'}).join('')}}
@@ -2162,7 +2188,7 @@ document.addEventListener('click',function(e){var t=e.target.closest('button,a')
   if(ds.close!=null){closeDlg();if(ds.go)location.hash=ds.go;return}
   if(ds.open){e.preventDefault();openProd(ds.open);return}
   if(ds.hg){ui.hero.touched=1;ui.hero.color=keepColor(ui.hero.cg||ui.hero.gar,ui.hero.color,ds.hg);ui.hero.gar=ds.hg;ui.hero.vr=null;renderHero();return}if(ds.hv){var q3=ds.hv.split(':');ui.hero.touched=1;ui.hero.vr=Object.assign({},ui.hero.vr||{});ui.hero.vr[q3[0]]=q3[1];renderHero();return}if(ds.hc){ui.hero.touched=1;ui.hero.color=+ds.hc;renderHero();return}
-  if(ds.tag!=null){ui.tag=ds.tag;renderGrid();return}if(ds.v&&t.closest('#viewSeg')){ui.view=ds.v;$$('#viewSeg button').forEach(function(b){b.setAttribute('aria-pressed',String(b===t))});renderGrid();return}
+  if(ds.tag!=null){ui.tag=ds.tag;renderGrid();var active=$('#tags [aria-pressed=true]');if(active)active.focus({preventScroll:true});return}if(ds.v&&t.closest('#viewSeg')){ui.view=ds.v;$$('#viewSeg button').forEach(function(b){b.setAttribute('aria-pressed',String(b===t))});renderGrid();return}
   if(ds.pv&&t.closest('.vseg')){P.view=VIEWS.indexOf(ds.pv)>-1?ds.pv:'front';renderProd();return}
   if(ds.pl){togglePl(P.places||(P.places={front:true}),ds.pl,function(k){P.view=k});renderProd();return}
   if(ds.cp&&t.closest('.cpseg')){P.cbPos=ds.cp;renderProd();return}
@@ -2223,7 +2249,7 @@ function themeBtn(){var d=document.documentElement.dataset.theme==='dark',b=$('#
 /* móvil: barra inferior y menú «Más» */
 $('#tabCart').addEventListener('click',function(){renderCart();openDlg()});
 function moreHtml(){var d=document.documentElement.dataset.theme==='dark',it=function(h,ic,t,sub,x){return '<a class="mi" href="'+h+'"'+(x||'')+'><span class="mi-i">'+ic+'</span><span><b>'+t+'</b>'+(sub?'<small>'+sub+'</small>':'')+'</span></a>'};
-  return '<h2>Más</h2><div class="mgrp"><small class="mg-t">Ayuda</small>'+(FOOTL.wa?it(FOOTL.wa,'💬','Escríbenos por WhatsApp','Te contestamos enseguida',' target="_blank" rel="noopener"'):'')+it('#dudas','❓','Dudas frecuentes','Plazos, pagos, tallas y lavado')+(S.email?it('mailto:'+esc(S.email),'✉️','Email',esc(S.email)):'')+'</div>'+
+  return '<h2>Más</h2><div class="mgrp"><small class="mg-t">Ayuda</small>'+it('#dudas','❓','Dudas frecuentes','Plazos, pagos, tallas y lavado')+(S.email?it('mailto:'+esc(S.email),'✉️','Email',esc(S.email)):'')+'</div>'+
     '<div class="mgrp"><small class="mg-t">Conócenos</small>'+it('#como','👣','Cómo funciona','Tres pasos y listo')+it('#opiniones','⭐','Opiniones','Lo que dicen los clientes')+(S.instagram?it('https://instagram.com/'+esc(S.instagram.replace('@','')),'📸','Instagram',esc(S.instagram),' target="_blank" rel="noopener"'):'')+'</div>'+
     crMenu(it)+'<div class="mgrp"><small class="mg-t">Ajustes</small><button type="button" class="mi" data-moretheme><span class="mi-i">'+(d?'☀️':'🌙')+'</span><span><b>'+(d?'Modo claro':'Modo oscuro')+'</b><small>Cambia los colores de la web</small></span></button></div>'+
     '<div class="mgrp"><small class="mg-t">Legal</small>'+it('#aviso-legal','📄','Aviso legal','',' data-legal="aviso"')+it('#condiciones','🧾','Condiciones de venta','Devoluciones y garantía',' data-legal="cond"')+it('privacidad.html','🔒','Privacidad','')+'</div>'}
@@ -2685,7 +2711,7 @@ load().then(function(){S.gars=(S.gars||[]).filter(function(g){return GAR[g]});if
 
   /* ===== Anotador privado: solo el dueño. Se ve únicamente en un dispositivo donde ha iniciado sesión en el Prompter de esta misma dirección; el público no ve nada, tampoco con #admin. Misma interfaz que el del Prompter. ===== */
   (function(){
-    var KEY='ef.adm',NK='ef.adm.an',VER='10.21',st=null,AN={notes:[],del:{},pos:null,hidden:false,mini:false,ign:{},noted:{},open:{new:true,wait:false,chk:true,done:false}},RAD={errors:[]},U={tab:'notes',f:'all',type:'bug',src:'web',edit:null,redo:null,send:'all',sync:'',ok:0,busy:false,login:false,err:'',open:false},tm=0,DRAG=null,ST=false;
+    var KEY='ef.adm',NK='ef.adm.an',VER='10.22',st=null,AN={notes:[],del:{},pos:null,hidden:false,mini:false,ign:{},noted:{},open:{new:true,wait:false,chk:true,done:false}},RAD={errors:[]},U={tab:'notes',f:'all',type:'bug',src:'web',edit:null,redo:null,send:'all',sync:'',ok:0,busy:false,login:false,err:'',open:false},tm=0,DRAG=null,ST=false;
     try{st=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
     try{var a0=JSON.parse(localStorage.getItem(NK)||'null');if(a0&&Array.isArray(a0.notes))AN=Object.assign(AN,a0)}catch(e){}
     if(!EF.url||!EF.key||!EF.owner)return;
@@ -3610,11 +3636,11 @@ window.__web={placement:function(){return wpPlacement.apply(null,arguments)},fon
   /* bajo el titular: la galería es nuestra y de los clientes que se apuntan a los puntos con su cuenta de Google */
   function galeriaInicio(){var lead=document.getElementById('heroLead'),I=window.WPDIS;if(!lead||!I||!I.galeria)return;var X=I.galeria();
     var a=document.getElementById('heroGaleria');if(!a){a=nodo('<div id="heroGaleria" class="nf-galeria"></div>');lead.insertAdjacentElement('afterend',a)}
-    var h1=document.getElementById('heroTitle'),o=document.getElementById('heroO');if(h1&&!o){o=nodo('<a id="heroO" class="nf-hero-o" href="#disenos"></a>');h1.insertAdjacentElement('afterend',o)}
+    var h1=document.getElementById('heroTitle'),o=document.getElementById('heroO');if(h1&&!o){o=nodo('<p id="heroO" class="nf-hero-o"></p>');h1.insertAdjacentElement('afterend',o)}
     if(o){var frase=X.clientes?'elige uno nuestro, de alguien que se sumó al sistema de puntos o artistas propios!':'elige uno nuestro o de artistas propios!';if(o.textContent!==frase)o.textContent=frase}
     var vias=document.querySelector('.hero .wz-ways');if(vias&&vias.nextElementSibling!==a)vias.insertAdjacentElement('afterend',a);
     despejaFoto();
-    var html='<a href="#disenos"><i aria-hidden="true">🖼️</i><span><b>Diseños propios de NEW FILE</b> en la galería'+(X.clientes?' y también <b>diseños de otras personas</b> que se han sumado al sistema de puntos':'')+(X.total?'':' <em>(la estamos estrenando)</em>')+'</span></a>'+(X.clientes?'<a class="nf-puntos" href="#gana-puntos"><i aria-hidden="true">⭐</i><span><b>¿Quieres que esté el tuyo?</b> Súmate a los puntos con tu cuenta de Google ›</span></a>':'');
+    var html='<div class="nf-gallery-note"><i aria-hidden="true">🖼️</i><span><b>Diseños propios de NEW FILE</b> en la galería'+(X.clientes?' y también <b>diseños de otras personas</b> que se han sumado al sistema de puntos':'')+(X.total?'':' <em>(la estamos estrenando)</em>')+'</span></div>';
     if(a.dataset.h!==html){a.dataset.h=html;a.innerHTML=html}}
   function despejaFoto(){var m=document.querySelector('.hero .wz-way.main'),f=document.querySelector('main>.hero .nf-hero-art');if(!m)return;
     if(!despejaFoto.visto){despejaFoto.visto=1;addEventListener('resize',despejaFoto);if(window.ResizeObserver){var ro=new ResizeObserver(function(){requestAnimationFrame(despejaFoto)});[document.querySelector('main>.hero'),document.querySelector('.nf-intro'),f].forEach(function(e){if(e)ro.observe(e)})}if(document.fonts&&document.fonts.ready)document.fonts.ready.then(despejaFoto)}
