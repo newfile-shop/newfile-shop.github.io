@@ -797,6 +797,17 @@ header.top nav .cr-nav{order:5}
 .cr-artist .nf-profile-link{display:inline-flex;align-items:center;min-height:44px}
 </style>
 
+<style id="nf-pack-flow">
+#pkDlg .pk-steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:12px 0}
+#pkDlg .pk-steps button{min-width:0;min-height:44px;padding:5px 2px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--ink);font:inherit;font-size:clamp(10px,2.9vw,14px);font-weight:700;cursor:pointer}
+#pkDlg .pk-steps [aria-current="step"]{background:var(--brand);border-color:var(--brand);color:var(--brand-ink)}
+#pkDlg .pk-grid{display:block}
+#pkDlg .pk-card[hidden]{display:none}
+#pkDlg .pk-card .pk-fotobox{height:clamp(92px,24vw,150px)}
+#pkDlg .pk-card .pk-fotobox :is(svg,img){max-height:100%}
+#pkDlg .pk-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#pkDlg .pk-actions .btn{min-height:44px}
+</style>
 <style id="nf-art-style">
 .nf-art{margin:18px 0;padding:16px;border:1px solid var(--line);border-radius:18px;background:color-mix(in srgb,var(--brand) 7%,var(--card));color:var(--ink)}
 .nf-art[data-art-accent]{--art-accent:var(--brand);border-block-start:4px solid var(--art-accent);background:color-mix(in srgb,var(--art-accent) 12%,var(--card))}
@@ -2549,7 +2560,7 @@ function packFoto(p){try{if(PK.base.gal){var g=PK.base.gal,Cg=colorsOf(p.gar),cg
 function packLetras(p){var L=[['','La del diseño']].concat(Object.keys(FONTS).map(function(k){return [k,FONTS[k][0]]}));
   return L.map(function(f){var v=f[0]===''?PK.base.font:f[0],on=p.fsel===f[0],st=f[0]&&FONTS[f[0]]?' style="font-family:'+FONTS[f[0]][1]+';font-weight:'+FONTS[f[0]][2]+';font-style:'+FONTS[f[0]][3]+'"':'';return '<button type="button" class="chip" data-pkfont="'+esc(f[0])+'" aria-pressed="'+on+'"'+st+'>'+esc(f[1])+'</button>'}).join('')}
 function packTarjeta(h){var p=PK.p[h[0]],gs=packGars(h),C=colorsOf(p.gar).filter(function(c){return !c[2]}),T=sizesFor(p.gar);
-  return '<section class="pk-card" data-pk="'+h[0]+'"><div class="pk-cab"><h3>'+h[1]+'</h3><b class="pk-precio">'+eur(packPrecio(p))+'</b></div><div class="pk-fotobox">'+packFoto(p)+'</div>'+
+  return '<section class="pk-card" data-pk="'+h[0]+'"'+(PACK_HUECOS[PK.step||0]===h?'':' hidden')+'><div class="pk-cab"><h3 tabindex="-1">'+h[1]+'</h3><b class="pk-precio">'+eur(packPrecio(p))+'</b></div><div class="pk-fotobox">'+packFoto(p)+'</div>'+
     (gs.length>1?'<div class="pk-seg" role="group" aria-label="Tipo de '+h[1].toLowerCase()+'">'+gs.map(function(g){return '<button type="button" data-pkgar="'+g+'" aria-pressed="'+(g===p.gar)+'">'+esc(PACK_CORTO[g])+'</button>'}).join('')+'</div>':'')+
     (VARS[p.gar]?varPick(p.gar,p.vr,'data-pkvr'):'')+
     (modelsOf(p.gar).length>1?'<label class="f">Modelo<select class="t" data-pkmodel>'+modelsOf(p.gar).map(function(m){return '<option value="'+esc(m.id)+'"'+(m.id===p.model?' selected':'')+'>'+esc(m.brand+' '+(m.model||''))+' · '+eur(m.price)+'</option>'}).join('')+'</select></label>':'')+
@@ -2557,7 +2568,17 @@ function packTarjeta(h){var p=PK.p[h[0]],gs=packGars(h),C=colorsOf(p.gar).filter
     (T.length>1?'<div class="pk-l">Talla</div><div class="sizes pk-sizes">'+T.map(function(s){return '<button type="button" data-pksize="'+esc(s)+'" aria-pressed="'+(s===p.size)+'">'+esc(s)+'</button>'}).join('')+'</div>':'<div class="pk-l">Talla única</div>')+
     (PK.base.gal?'</section>':'<label class="f pk-txt"><span>Texto en esta prenda <span class="opt-l">(opcional)</span></span><input class="t" data-pktext maxlength="60" value="'+esc(p.text)+'" placeholder="Sin texto"></label>'+
     '<div class="pk-estilo"'+(p.text?'':' hidden')+'><div class="pk-l">Letra</div><div class="tfs pk-letras">'+packLetras(p)+'</div><label class="pk-curva"><span>Curva del texto: <b>'+arcLbl(p.arc)+'</b></span><input type="range" min="-100" max="100" step="5" value="'+p.arc+'" data-pkarc aria-label="Curva del texto"><small><i>sonrisa</i><i>recto</i><i>arcoíris</i></small></label></div></section>')}
-function packPie(){var q=packPctDe(PK.src),s=packSuma(),d=Math.round(s*q)/100;return '<div class="pk-cuenta"><span>Por separado <s>'+eur(s)+'</s></span><span>Pack −'+q+' % <b>'+eur(s-d)+'</b></span><small>Te ahorras '+eur(d)+(PK.qty>1?' en '+PK.qty+' packs':'')+'</small></div><button type="button" class="btn" data-pkadd>Añadir el pack</button>'}
+function packPie(){var q=packPctDe(PK.src),s=packSuma(),d=Math.round(s*q)/100,n=PK.step||0;return '<div class="pk-cuenta"><span>Por separado <s>'+eur(s)+'</s></span><span>Pack −'+q+' % <b>'+eur(s-d)+'</b></span><small>Te ahorras '+eur(d)+(PK.qty>1?' en '+PK.qty+' packs':'')+'</small></div><div class="pk-actions">'+(n?'<button type="button" class="chip" data-pkstep="'+(n-1)+'">Atrás</button>':'')+(n<PACK_HUECOS.length-1?'<button type="button" class="btn" data-pkstep="'+(n+1)+'">Siguiente prenda</button>':'<button type="button" class="btn" data-pkadd>Añadir las 4 prendas</button>')+'</div>'}
+function packPasos(){return '<nav class="pk-steps" aria-label="Prendas del pack">'+PACK_HUECOS.map(function(h,i){
+  return '<button type="button" data-pkstep="'+i+'"'+(i===(PK.step||0)?' aria-current="step"':'')+' aria-label="'+(i+1)+' de 4: '+esc(h[1])+'">'+esc(h[1])+'</button>';
+}).join('')+'</nav>'}
+function packPaso(n){
+  if(!PK||!PK.base||!PACK_HUECOS[n])return;
+  PK.step=n;var body=$('#pkBody'),id=PACK_HUECOS[n][0],active=body.querySelector('[data-pk="'+id+'"]');
+  body.querySelectorAll('[data-pk]').forEach(function(card){card.hidden=card!==active});
+  body.querySelector('.pk-steps').outerHTML=packPasos();packPintaPie();
+  active.querySelector('h3').focus({preventScroll:true});body.scrollTop=0;
+}
 function packPintaPie(){var f=$('#pkPie');if(f)f.innerHTML=packPie()}
 function packPintaCard(id,todo){var el=document.querySelector('#pkDlg [data-pk="'+id+'"]');if(!el)return;var h=PACK_HUECOS.filter(function(x){return x[0]===id})[0];if(todo){var y=$('#pkBody').scrollTop;el.outerHTML=packTarjeta(h);$('#pkBody').scrollTop=y}else{el.querySelector('.pk-fotobox').innerHTML=packFoto(PK.p[id]);el.querySelector('.pk-precio').textContent=eur(packPrecio(PK.p[id]))}packPintaPie()}
 /* de dónde sale el diseño de las cuatro prendas */
@@ -2569,7 +2590,7 @@ function packPinta(){var d=$('#pkDlg');if(!d||!PK)return;var body=$('#pkBody'),p
     body.innerHTML=packOrigenes()+eleccion;pie.innerHTML='';pie.hidden=true;return}
   var gal=PK.base.gal;pie.hidden=false;body.innerHTML=packOrigenes()+(gal?'<p class="pk-idea">Las <b>cuatro prendas llevan «'+esc(gal.title)+'»</b>'+(crBy(gal)?' de @'+esc(crBy(gal)):' de la colección NEW FILE')+', delante. En cada una eliges color y talla. <button type="button" class="rm" data-pkcambia>Cambiar de diseño</button></p>'+crApoyo(gal):'<p class="pk-idea">Las <b>cuatro prendas llevan tu mismo diseño</b>. En cada una eliges color y talla, y si quieres cambias el texto, la letra y la curva.</p>')+
     '<div class="pk-barra">'+(gal?'':'<button type="button" class="chip" data-pkigual>Copiar el texto de la camiseta a todas</button>')+'<span class="pk-qty">Packs: <button type="button" data-pkq="-1" aria-label="Un pack menos">−</button><b>'+PK.qty+'</b><button type="button" data-pkq="1" aria-label="Un pack más">+</button></span></div>'+
-    '<div class="pk-grid">'+PACK_HUECOS.map(packTarjeta).join('')+'</div><p class="note">La sudadera, la camiseta, el gorro y el pantalón se venden juntos en el pack. Al precio del pack solo se le puede sumar el código de bienvenida; no se suman los descuentos por cantidad ni el de look completo. Si quitas una prenda, se quita el pack entero. Precio orientativo: te lo confirmamos antes de fabricar.</p>';
+    packPasos()+'<div class="pk-grid">'+PACK_HUECOS.map(packTarjeta).join('')+'</div><details class="note"><summary>Condiciones del pack</summary><p>Las cuatro prendas se venden juntas. El código de bienvenida se puede sumar si te corresponde. Si quitas una prenda del pedido, se quita el pack.</p></details>';
   packPintaPie()}
 function packNuevo(src,gid){src=src||'mio';var gal=src!=='mio'&&gid?packLista(src).filter(function(x){return x.id===gid})[0]:null,B=src==='mio'?packBase():gal?{gal:gal,gar:garsOf(gal)[0],color:gal.color||'',size:ui.cust.size||'M',model:'',vr:null,texto:'',font:'',arc:0}:null;
   if(!B)return {src:src,base:null,p:{},qty:1};
@@ -2599,6 +2620,7 @@ document.addEventListener('click',function(e){var t=e.target.closest&&e.target.c
   var og=e.target.closest('[data-pkgid]');if(og&&PK){PK=packNuevo(PK.src,og.dataset.pkgid);if(PK.base)wpImageSize(PK.base.gal.img).catch(function(){});packPinta();$('#pkBody').scrollTop=0;return}
   if(e.target.closest('[data-pkcambia]')&&PK){PK=packNuevo(PK.src,'');return packPinta()}
   if(e.target.closest('[data-pkadd]'))return packAnadir();
+  var stepButton=e.target.closest('[data-pkstep]');if(stepButton)return packPaso(+stepButton.dataset.pkstep);
   var q=e.target.closest('[data-pkq]');if(q&&PK){PK.qty=Math.max(1,Math.min(20,PK.qty+(+q.dataset.pkq)));d.querySelector('.pk-qty b').textContent=PK.qty;return packPintaPie()}
   if(e.target.closest('[data-pkigual]')&&PK&&PK.base){var o=PK.p.top;PACK_HUECOS.forEach(function(h){var p=PK.p[h[0]];p.text=o.text;p.font=o.font;p.fsel=o.fsel;p.arc=o.arc});return packPinta()}
   var card=e.target.closest('[data-pk]');if(!card||!PK)return;var id=card.dataset.pk,p=PK.p[id],b=e.target.closest('button');if(!b)return;
@@ -2663,7 +2685,7 @@ load().then(function(){S.gars=(S.gars||[]).filter(function(g){return GAR[g]});if
 
   /* ===== Anotador privado: solo el dueño. Se ve únicamente en un dispositivo donde ha iniciado sesión en el Prompter de esta misma dirección; el público no ve nada, tampoco con #admin. Misma interfaz que el del Prompter. ===== */
   (function(){
-    var KEY='ef.adm',NK='ef.adm.an',VER='10.20',st=null,AN={notes:[],del:{},pos:null,hidden:false,mini:false,ign:{},noted:{},open:{new:true,wait:false,chk:true,done:false}},RAD={errors:[]},U={tab:'notes',f:'all',type:'bug',src:'web',edit:null,redo:null,send:'all',sync:'',ok:0,busy:false,login:false,err:'',open:false},tm=0,DRAG=null,ST=false;
+    var KEY='ef.adm',NK='ef.adm.an',VER='10.21',st=null,AN={notes:[],del:{},pos:null,hidden:false,mini:false,ign:{},noted:{},open:{new:true,wait:false,chk:true,done:false}},RAD={errors:[]},U={tab:'notes',f:'all',type:'bug',src:'web',edit:null,redo:null,send:'all',sync:'',ok:0,busy:false,login:false,err:'',open:false},tm=0,DRAG=null,ST=false;
     try{st=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
     try{var a0=JSON.parse(localStorage.getItem(NK)||'null');if(a0&&Array.isArray(a0.notes))AN=Object.assign(AN,a0)}catch(e){}
     if(!EF.url||!EF.key||!EF.owner)return;
