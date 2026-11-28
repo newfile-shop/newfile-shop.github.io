@@ -495,6 +495,8 @@ footer .fcol>b,footer .fcol summary{color:#fff!important}
 #personaliza .wz-gar button{background:#12131f!important;padding:6px!important;overflow:hidden}
 #personaliza .wz-gar .wz-pic{background:transparent!important;padding:0!important;width:100%!important;height:auto!important;aspect-ratio:1/1;border-radius:12px;overflow:hidden}
 #personaliza .wz-gar .wz-pic img{width:100%!important;height:100%!important;object-fit:cover!important}
+#personaliza .wz-gar button[data-cg="jogger"] img{object-position:center top}
+#personaliza .wz-gar button[data-cg="beanie"] img{object-position:center 25%}
 #personaliza .wz-gar button b{color:#fff}
 .hero #draftBar{grid-column:1/-1;background:#1d1f33;color:#fff;border:1px solid #6d5fd0;border-radius:16px}
 .hero #draftBar .chip{background:#e5ff42;color:#121421;border-color:#e5ff42}
@@ -605,8 +607,6 @@ html #extras .nf-xcard a.btn{background:#c9e53c;color:#151923;text-align:center}
 .hero .wrap #homeGars .wz-home .wz-pic{display:block;height:auto;aspect-ratio:1.38;overflow:hidden;border-radius:10px;background:#222435}
 .hero .wrap #homeGars .wz-home b,.hero .wrap #homeGars .wz-home small{padding-inline:5px}
 #stepGar .wz-gar .wz-pic:has(.nf-catalog-photo){display:block;height:auto;aspect-ratio:1.32;overflow:hidden;border-radius:8px}
-#stepGar .wz-pic.nf-variant-photo{background:linear-gradient(135deg,#555564,#352451)}
-#stepGar .nf-variant-photo img{object-fit:contain;padding:4px}
 @media(min-width:761px){
   .hero .wrap #homeGars{grid-column:1/-1}
   .hero .wrap #homeGars .wz-home{grid-template-columns:repeat(6,minmax(0,1fr))}
@@ -2037,18 +2037,18 @@ function wzPrice(){var b=document.querySelector('#wzBar .wz-price b');if(b)b.tex
 function wzPriceNote(c){var x=imgDe(c.places||{front:true}).total*c.qty;return x>0?'+'+eur(x)+' por imágenes':'orientativo'}
 var WZ_GARPIC={tee:'tee',longsleeve:'long',oversize:'tee',sweat:'sweat',hoodie:'hoodie'};
 function wzGarGrid(c,cc){var list=S.gars,G2=GRP.map(function(g){return [g[0],g[1].filter(function(x){return list.indexOf(x)>-1})]}).filter(function(g){return g[1].length});
-  var card=function(key,name,variant){
-    var v=varOf(key,c.gar===key?c.vr:null),active=key===c.gar,attrs='',img=nfCatalogImage(key),cls='';
+  var card=function(key,name,variant,editorial){
+    var v=varOf(key,c.gar===key?c.vr:null),active=key===c.gar,attrs='',img=nfCatalogImage(key);
     if(variant){
-      active=active&&v[variant[0]]===variant[1];v[variant[0]]=variant[1];
-      attrs=' data-cgvariant="'+variant[0]+':'+variant[1]+'"';cls=' nf-variant-photo';
-      img='<img class="nf-catalog-photo" alt="" loading="lazy" decoding="async" src="'+esc(picSrc(varBase(key,v)+'-negro'))+'">';
+      active=active&&v[variant[0]]===variant[1];
+      attrs=' data-cgvariant="'+variant[0]+':'+variant[1]+'"';
+      if(editorial)img='<img class="nf-catalog-photo" alt="" loading="lazy" decoding="async" src="'+esc(nfCampaignSrc(editorial))+'">';
     }
-    return '<button type="button" data-cg="'+key+'"'+attrs+' aria-pressed="'+active+'"><span class="wz-pic'+cls+'">'+img+'</span><b>'+esc(name)+'</b></button>';
+    return '<button type="button" data-cg="'+key+'"'+attrs+' aria-pressed="'+active+'"><span class="wz-pic">'+img+'</span><b>'+esc(name)+'</b></button>';
   };
   var main=list.map(function(key){
-    if(key==='beanie')return card(key,'Gorro sin pompón',['pom','sin'])+card(key,'Gorro con pompón',['pom','con']);
-    if(key==='jogger')return card(key,'Pantalón con cordones',['waist','cordones'])+card(key,'Pantalón con goma',['waist','sincordones']);
+    if(key==='beanie')return card(key,'Gorro sin pompón',['pom','sin'])+card(key,'Gorro con pompón',['pom','con'],'catalogo-gorro-pompon');
+    if(key==='jogger')return card(key,'Pantalón con cordones',['waist','cordones'])+card(key,'Pantalón con goma',['waist','sincordones'],'catalogo-chandal-goma');
     return card(key,nfCatalogName(key));
   }).join('');
   var cg=G2.filter(function(g){return g[1].indexOf(c.gar)>-1})[0],sub=cg&&cg[1].length>1?'<div class="seg subseg" role="group" aria-label="Tipo de '+cg[0].toLowerCase()+'">'+cg[1].map(function(x){return '<button data-cg="'+x+'" aria-pressed="'+(x===c.gar)+'">'+SUBL[x][0]+(SUBL[x][1]?' <small>'+SUBL[x][1]+'</small>':'')+'</button>'}).join('')+'</div>':'';
@@ -2725,7 +2725,7 @@ load().then(function(){S.gars=(S.gars||[]).filter(function(g){return GAR[g]});if
 
   /* ===== Anotador privado: solo el dueño. Se ve únicamente en un dispositivo donde ha iniciado sesión en el Prompter de esta misma dirección; el público no ve nada, tampoco con #admin. Misma interfaz que el del Prompter. ===== */
   (function(){
-    var KEY='ef.adm',NK='ef.adm.an',VER='10.23',st=null,AN={notes:[],del:{},pos:null,hidden:false,mini:false,ign:{},noted:{},open:{new:true,wait:false,chk:true,done:false}},RAD={errors:[]},U={tab:'notes',f:'all',type:'bug',src:'web',edit:null,redo:null,send:'all',sync:'',ok:0,busy:false,login:false,err:'',open:false},tm=0,DRAG=null,ST=false;
+    var KEY='ef.adm',NK='ef.adm.an',VER='10.24',st=null,AN={notes:[],del:{},pos:null,hidden:false,mini:false,ign:{},noted:{},open:{new:true,wait:false,chk:true,done:false}},RAD={errors:[]},U={tab:'notes',f:'all',type:'bug',src:'web',edit:null,redo:null,send:'all',sync:'',ok:0,busy:false,login:false,err:'',open:false},tm=0,DRAG=null,ST=false;
     try{st=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
     try{var a0=JSON.parse(localStorage.getItem(NK)||'null');if(a0&&Array.isArray(a0.notes))AN=Object.assign(AN,a0)}catch(e){}
     if(!EF.url||!EF.key||!EF.owner)return;
