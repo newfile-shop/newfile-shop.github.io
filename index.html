@@ -718,6 +718,9 @@ main>.hero .nf-technical .stage{margin:0;align-items:start}
 #heroStage .sw button{width:19px;height:19px}
 #heroStage .view{aspect-ratio:1.35}
 #heroStage .rh{font-size:9px;white-space:normal}
+.wp-text-toolbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 12px;padding:6px 10px;margin-top:5px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);font-size:13px}
+.wp-text-toolbar .chip{min-height:44px;font-size:13px}
+.wp-text-toolbar .chip[aria-pressed=true]{color:var(--brand-ink);background:var(--brand);border-color:var(--brand)}
 main>.hero .cr-hero{display:none}
 header.top nav a[data-sec="personaliza"]{background:transparent!important;color:var(--nf-lime)!important}
 @media(min-width:761px){
@@ -1235,7 +1238,14 @@ function freeOv(c,v){if((WZ!==3&&!(WZ===2&&c.moveText))||(c.freeOff&&!c.moveText
 /* acercar la zona que se está colocando (en las mangas, de entrada: son pequeñas) */
 function wpZoomed(c,v){return c.zoom&&c.zoom[v]!=null?c.zoom[v]:v==='left'||v==='right'}
 function wpZoomBox(c,v){var A=areaFor(c.gar,v);if(!A||!wpZoomed(c,v))return '';var side=v==='left'||v==='right',hh=Math.max(A.h*(side?1.45:1.18),A.w*(side?2.2:1.35)/1.25),w=hh*1.25;return (A.x+A.w/2-w/2)+' '+(A.y+A.h/2-hh/2)+' '+w+' '+hh}
-function custInner(c,cc){var v=vwOf(c.gar,c.view),pl=c.places||{front:true},s=garSvg(c.gar,cc[1],pl[v]?artFor(v,cc[1]):'',true,v),o=pl[v]?freeOv(c,v):'',k=s.lastIndexOf('</'+'svg>');if(o&&k>-1)s=s.slice(0,k)+o+s.slice(k);var z=pl[v]?wpZoomBox(c,v):'';if(z)s=s.replace('viewBox="0 -14 500 580"','viewBox="'+z+'" style="width:100%;height:100%"');return s+cmBadge(c,v)+(o?'<span class="rh">✋ Arrastra para mover</span>':rhTxt(v,c.gar))}
+function wpTextToolbar(c){
+  if((WZ!==2&&WZ!==3)||!liveDes().text.trim())return '';
+  var turn=viewsOf(c.gar).length>1;
+  var hint=c.moveText?'Arrastra el texto para colocarlo':turn?'Arrastra o toca para girar':'Vista delantera';
+  var label=c.moveText?(turn?'Fijar texto y volver a girar':'Fijar texto'):'Mover texto';
+  return '<div class="wp-text-toolbar"><span>'+hint+'</span><button type="button" class="chip" data-wp-move-text aria-pressed="'+!!c.moveText+'">'+label+'</button></div>';
+}
+function custInner(c,cc){var v=vwOf(c.gar,c.view),pl=c.places||{front:true},s=garSvg(c.gar,cc[1],pl[v]?artFor(v,cc[1]):'',true,v),o=pl[v]?freeOv(c,v):'',k=s.lastIndexOf('</'+'svg>');if(o&&k>-1)s=s.slice(0,k)+o+s.slice(k);var z=pl[v]?wpZoomBox(c,v):'';if(z)s=s.replace('viewBox="0 -14 500 580"','viewBox="'+z+'" style="width:100%;height:100%"');return s+cmBadge(c,v)+((WZ===2||WZ===3)&&liveDes().text.trim()?'':o?'<span class="rh">✋ Arrastra para mover</span>':rhTxt(v,c.gar))}
 function freeBar(c,v){var pl=c.places||{front:true};if(!areaFor(c.gar,v))return '';
   if(!pl[v])return viewsOf(c.gar).indexOf(v)>-1?'<div class="fx-here"><p>En <b>'+PN2[v]+'</b> todavía no va nada.</p><button type="button" class="btn block" data-fsolo="'+v+'">Poner mi dibujo solo aquí</button><button type="button" class="btn alt block" data-cpl="'+v+'">Ponerlo aquí y también en '+wpCaras(placesOf(pl))+' (+'+eur(caraMas(v))+')</button></div>':'';
   if(v!==edKey())return '<button type="button" class="btn block" data-dt="'+v+'" style="margin:8px 0">Colocar el diseño de '+PN2[v]+'</button>';
@@ -1276,7 +1286,7 @@ document.addEventListener('click',function(e){var t=e.target.closest&&e.target.c
   document.addEventListener('pointerup',end);document.addEventListener('pointercancel',end);
   document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('[data-freeoff],[data-freereset]');if(!t)return;if(t.hasAttribute('data-freereset')){ui.cust.free=null;ui.cust.tfree=null}else ui.cust.freeOff=!ui.cust.freeOff;renderCustom()})
 })();
-function custPrevHtml(c,cc){return '<div class="view rot" data-rot="cust" aria-label="'+(c.moveText?'Vista fija. Arrastra el texto para colocarlo':'Vista de la prenda, arrastra horizontalmente para girar')+'" style="position:relative;background:'+bgFor(cc[1])+';aspect-ratio:1.25;border-radius:20px;display:grid;place-items:center;overflow:hidden">'+custInner(c,cc)+'</div>'}
+function custPrevHtml(c,cc){return '<div class="view rot" data-rot="cust" aria-label="'+(c.moveText?'Vista fija. Arrastra el texto para colocarlo':'Vista de la prenda, arrastra horizontalmente para girar')+'" style="position:relative;background:'+bgFor(cc[1])+';aspect-ratio:1.25;border-radius:20px;display:grid;place-items:center;overflow:hidden">'+custInner(c,cc)+'</div>'+wpTextToolbar(c)}
 document.addEventListener('click',function(e){var r=e.target.closest&&e.target.closest('[data-rot]');if(!r||e.target.closest('button,a,[data-free],[data-wp-prod-drag]'))return;if(wpEditing(r))return;var w=r.dataset.rot,nx=function(v,g){return wpTurn(v,g,1)};
   if(w==='hero'){ui.hero.view=nx(ui.hero.view,ui.hero.cg);renderHero()}else if(w==='prod'&&P){P.view=nx(P.view,P.gar);renderProd()}else if(w==='cust'){wpSetView(nx(ui.cust.view,ui.cust.gar))}});
 /* ----- un diseño distinto en cada sitio, dónde va el texto y dónde va el nombre del pecho ----- */
@@ -1292,7 +1302,7 @@ function hasDes(d){
 function desOf(k){return k===edKey()?liveDes():((ui.cust.designs||{})[k]||null)}
 function mainKey(){var p=placesOf(ui.cust.places||{front:true});for(var i=0;i<p.length;i++)if(hasDes(desOf(p[i])))return p[i];return p[0]||'front'}
 function saveEd(){var c=ui.cust;if(!c.designs)c.designs={};c.designs[edKey()]=liveDes()}
-function loadEd(k){var c=ui.cust,d=(c.designs||{})[k]||{};c.moveText=false;c.ed=k;WP_FONT_PENDING++;WP_FONT_ERROR='';$('#idea').value=d.idea||'';$('#ctext').value=d.text||'';c.photo=d.photo||null;c.photoUrl=d.photoUrl||'';c.photoP=d.photoP||null;c.tpos=d.pos||'center';c.tarc=d.arc||0;c.free=d.free||null;c.tfree=d.tfree||null;c.tfont=d.font||'';c.tcol=d.tcol||'';c.photoPx=d.photoPx||null;drop.innerHTML=c.photoUrl?'<img src="'+c.photoUrl+'" alt="Tu imagen"><span class="note">Toca para cambiarla</span>':dropHtml}
+function loadEd(k){var c=ui.cust,d=(c.designs||{})[k]||{};c.moveText=false;c.hadText=!!(d.text||'').trim();c.ed=k;WP_FONT_PENDING++;WP_FONT_ERROR='';$('#idea').value=d.idea||'';$('#ctext').value=d.text||'';c.photo=d.photo||null;c.photoUrl=d.photoUrl||'';c.photoP=d.photoP||null;c.tpos=d.pos||'center';c.tarc=d.arc||0;c.free=d.free||null;c.tfree=d.tfree||null;c.tfont=d.font||'';c.tcol=d.tcol||'';c.photoPx=d.photoPx||null;drop.innerHTML=c.photoUrl?'<img src="'+c.photoUrl+'" alt="Tu imagen"><span class="note">Toca para cambiarla</span>':dropHtml}
 function resDes(k){var d=desOf(k);if(hasDes(d))return d;var m=desOf(mainKey());if(!hasDes(m))return d||{};return Object.assign({},m,{free:(d&&d.free)||null,tfree:(d&&d.tfree)||null})}
 function textLine(t,hex){return wpRaster(t,hex,'line',0)}
 function artOf(d,hex,g,v){return wpBoxes(d,g||ui.cust.gar,v||edKey(),hex).layers}
@@ -1330,7 +1340,7 @@ var WZT='font',WZP='place';
 function wzTabs(attr,cur,list){return '<div class="wz-tabs" role="group">'+list.map(function(x){return '<button type="button" '+attr+'="'+x[0]+'" aria-pressed="'+(cur===x[0])+'">'+x[1]+'</button>'}).join('')+'</div>'}
 function wpMoveTextControls(){
   var on=!!ui.cust.moveText;
-  return '<div class="wp-font-actions" role="group" aria-label="Posición del texto"><button type="button" class="chip" data-wp-move-text aria-pressed="'+on+'">'+(on?'Fijar texto':'Mover texto en la prenda')+'</button>'+(on?'<span class="note">Vista fija. Arrastra el cuadro del texto o usa las flechas.</span>'+[['left','←','izquierda'],['up','↑','arriba'],['down','↓','abajo'],['right','→','derecha']].map(function(a){return '<button type="button" class="chip" data-wp-textdir="'+a[0]+'" aria-label="Mover texto '+a[2]+'">'+a[1]+'</button>'}).join(''):'')+'</div>';
+  return '<div class="wp-font-actions wp-text-controls" role="group" aria-label="Posición del texto"><button type="button" class="chip" data-wp-move-text aria-pressed="'+on+'">'+(on?'Fijar texto':'Mover texto en la prenda')+'</button>'+(on?'<span class="note">Vista fija. Arrastra el cuadro del texto o usa las flechas.</span>'+[['left','←','izquierda'],['up','↑','arriba'],['down','↓','abajo'],['right','→','derecha']].map(function(a){return '<button type="button" class="chip" data-wp-textdir="'+a[0]+'" aria-label="Mover texto '+a[2]+'">'+a[1]+'</button>'}).join(''):'')+'</div>';
 }
 document.addEventListener('click',function(e){
   var b=e.target.closest('#personaliza [data-wp-move-text],#personaliza [data-wp-textdir]');
@@ -1344,11 +1354,11 @@ document.addEventListener('click',function(e){
     c.moveText=!c.moveText;
     if(c.moveText)c.view=edKey();
   }
-  var group=b.closest('#customFree')?'#customFree':'#tposBox';
+  var group=b.closest('#customPrev')?'#customPrev':b.closest('#customFree')?'#customFree':'#tposBox';
   renderCustom();
   var next=document.querySelector(group+(dir?' [data-wp-textdir="'+dir+'"]':' [data-wp-move-text]'));
   if(next)next.focus({preventScroll:true});
-  if(c.moveText&&!dir)$('#customPrev').scrollIntoView({block:'nearest'});
+  if(c.moveText&&!dir&&group!=='#customPrev')$('#customPrev').scrollIntoView({block:'nearest'});
 });
 function tposHtml(){var cur=ui.cust.tpos||'center',arc=+ui.cust.tarc||0,st=tstyleHtml(),cut=st.indexOf('<div class="lbl" style="margin-top:10px'),font=st.slice(0,cut),color=st.slice(cut);
   var adv=font.indexOf('<div class="wp-font">'),propia=!!ui.cust.tfont&&!FONTS[ui.cust.tfont];if(adv>-1)font=font.slice(0,adv)+'<details class="wz-more"'+(propia?' open':'')+'><summary>Más letras o subir la mía</summary>'+font.slice(adv)+'</details>';
@@ -2093,7 +2103,7 @@ function textArt(t,hex){return wpRaster(t,hex,'block',0)}
 function placeArt(hex){var ink=lum(hex)>150?'#15182B':'#FFFFFF';return 'data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect x="6" y="6" width="188" height="188" rx="22" fill="none" stroke="'+ink+'" stroke-opacity=".55" stroke-width="4" stroke-dasharray="12 9"/><path d="M78 112l40-40 12 12-40 40H78z M112 78l12 12" fill="none" stroke="'+ink+'" stroke-opacity=".75" stroke-width="6" stroke-linejoin="round"/><text x="100" y="160" text-anchor="middle" font-family="Arial,sans-serif" font-weight="700" font-size="17" fill="'+ink+'" fill-opacity=".8">TU DISEÑO AQUÍ</text></svg>')}
 function custArt(hex){var t=$('#ctext')&&$('#ctext').value.trim(),i=$('#idea')&&$('#idea').value.trim();return ui.cust.photoUrl||(t&&i?comboArt(t,hex):(t?textArt(t,hex):(i?placeArt(hex):'')))}
 function comboArt(t,hex){var ink=lum(hex)>150?'#15182B':'#FFFFFF',fs=t.length>14?20:26;return 'data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 250"><rect x="26" y="6" width="148" height="148" rx="20" fill="none" stroke="'+ink+'" stroke-opacity=".55" stroke-width="4" stroke-dasharray="11 8"/><path d="M84 98l32-32 10 10-32 32H84z" fill="none" stroke="'+ink+'" stroke-opacity=".75" stroke-width="5" stroke-linejoin="round"/><text x="100" y="138" text-anchor="middle" font-family="Arial,sans-serif" font-weight="700" font-size="13" fill="'+ink+'" fill-opacity=".8">TU DIBUJO</text><text x="100" y="'+(190+fs/3)+'" text-anchor="middle" '+tfa()+' font-size="'+fs+'" fill="'+inkT(hex)+'">'+esc(t.toUpperCase().slice(0,22))+'</text></svg>')}
-function custPrev(){var c=ui.cust,C=colorsOf(c.gar),cc=C[c.color]||C[0],v=$('#customPrev .view');if(v)v.innerHTML=custInner(c,cc);wpTouch();wzPrice();wzTextBox();var fb=document.querySelector('#customFree .wp-freebar'),act=document.activeElement;if(!act||!act.dataset||!act.dataset.wpsize){var box=$('#customFree');if(box&&(!fb||!box.contains(act)))wpFreeRender(c,vwOf(c.gar,c.view))}}
+function custPrev(){var c=ui.cust,C=colorsOf(c.gar),cc=C[c.color]||C[0],v=$('#customPrev');if(v)v.innerHTML=custPrevHtml(c,cc);var t=$('#tposBox .wp-text-controls');if(t)t.outerHTML=wpMoveTextControls();wpTouch();wzPrice();wzTextBox();var fb=document.querySelector('#customFree .wp-freebar'),act=document.activeElement;if(!act||!act.dataset||!act.dataset.wpsize){var box=$('#customFree');if(box&&(!fb||!box.contains(act)))wpFreeRender(c,vwOf(c.gar,c.view))}}
 function wpFreeRender(c,v){var box=$('#customFree');if(!box)return;var open=box.querySelector('.wp-exact');open=open&&open.open;var q=wzQualHtml(c),qb=$('#wzQual');if(qb)qb.innerHTML=q;box.innerHTML=freeBar(c,v)+q+'<p class="note">'+(c.photoUrl?'':'El texto que pongas sale aquí tal cual; el dibujo que describas lo preparamos nosotros. ')+'Te mandamos la prueba antes de hacerlo.</p>';var d=box.querySelector('.wp-exact');if(d&&open)d.open=true}
 /* personalizada */
 
@@ -2131,7 +2141,7 @@ var WP_TURN=null,WP_NO_CLICK=0;
 function wpTurn(v,g,delta){var L=['front','left','back','right'].filter(function(k){return viewsOf(g).indexOf(k)>=0});return L[(L.indexOf(v||'front')+delta+L.length)%L.length]}
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-wp-copy]');if(!b)return;var k=edKey(),d=resDes(k);if(!hasDes(d))return;ui.cust.designs=ui.cust.designs||{};ui.cust.designs[k]=Object.assign({},d,{free:d.free?Object.assign({},d.free):null});loadEd(k);renderCustom();draftSoon()});
 function wpSetView(v){var c=ui.cust;c.moveText=false;if(placesOf(c.places).indexOf(v)>=0&&v!==edKey()){saveEd();loadEd(v)}c.view=v;renderCustom()}
-function wpEditing(el){return el.dataset.rot==='cust'&&!!ui.cust.moveText}
+function wpEditing(el){return el.dataset.rot==='cust'&&(WZ===2||WZ===3)&&!!ui.cust.moveText}
 document.addEventListener('pointerdown',function(e){var el=e.target.closest&&e.target.closest('[data-rot]');if(!el||wpEditing(el)||e.target.closest('[data-free],[data-wp-prod-drag],button,a,input')||e.button>0)return;WP_TURN={el:el,x:e.clientX,y:e.clientY,id:e.pointerId,kind:el.dataset.rot};try{el.setPointerCapture(e.pointerId)}catch(x){}},true);
 document.addEventListener('pointerup',function(e){var d=WP_TURN;WP_TURN=null;if(!d||d.id!==e.pointerId)return;var dx=e.clientX-d.x,dy=e.clientY-d.y;if(Math.abs(dx)<28||Math.abs(dx)<Math.abs(dy))return;var delta=dx<0?1:-1;WP_NO_CLICK=Date.now()+400;if(d.kind==='cust')wpSetView(wpTurn(ui.cust.view,ui.cust.gar,delta));else if(d.kind==='prod'&&P){P.view=wpTurn(P.view,P.gar,delta);renderProd()}else if(d.kind==='hero'){ui.hero.view=wpTurn(ui.hero.view,ui.hero.cg,delta);renderHero()}},true);
 document.addEventListener('pointercancel',function(){WP_TURN=null},true);
@@ -2192,7 +2202,7 @@ function nfCustomImages(){
 function nfPackImages(draft){
   return draft&&draft.base&&!draft.base.gal?Object.values(draft.base.designs||{}).flatMap(nfImageIdentity):[];
 }
-function wzGo(n,quiet){if(n>2&&nfRightsAsk('aporte',nfCustomImages(),function(){wzGo(n,quiet)}))return;if(n!==WZ)ui.cust.moveText=false;n=Math.max(1,Math.min(4,n));if(n>2&&!wzHas()){if(!quiet)say('Primero sube una foto, escribe un texto o cuéntanos tu idea');n=2}WZ=n;if(n===3){var c=ui.cust,v=vwOf(c.gar,c.view);if(!(c.places||{})[v]){c.view=edKey()}}renderCustom();var s=$('#wzSteps');if(s&&!quiet){var y=s.getBoundingClientRect().top+window.pageYOffset-76;if(window.pageYOffset>y)window.scrollTo(0,y)}}
+function wzGo(n,quiet){if(n>2&&nfRightsAsk('aporte',nfCustomImages(),function(){wzGo(n,quiet)}))return;if(n<2||n>3)ui.cust.moveText=false;n=Math.max(1,Math.min(4,n));if(n>2&&!wzHas()){if(!quiet)say('Primero sube una foto, escribe un texto o cuéntanos tu idea');n=2}WZ=n;if(n===3){var c=ui.cust,v=vwOf(c.gar,c.view);if(!(c.places||{})[v]){c.view=edKey()}}renderCustom();var s=$('#wzSteps');if(s&&!quiet){var y=s.getBoundingClientRect().top+window.pageYOffset-76;if(window.pageYOffset>y)window.scrollTo(0,y)}}
 function wzPrenda(c){var el=$('#wzPrenda');if(!el)return;if(WZ<2){el.innerHTML='';return}var C=colorsOf(c.gar),cc=C[c.color]||C[0];el.innerHTML='<button type="button" class="wz-volver" data-wzgo="1"><span class="wz-vf" aria-hidden="true">‹</span><span class="wz-vt"><b>Cambiar prenda o color</b><small><i style="background:'+cc[1]+'" aria-hidden="true"></i>'+esc((GAR[c.gar]||c.gar)+(VARS[c.gar]?' · '+varTxt(c.gar,c.vr):'')+' · '+cc[0])+'</small></span><span class="wz-vb">Volver</span></button>'}
 function wzPaint(c){var box=document.querySelector('#personaliza .custom'),nav=$('#wzSteps'),b=$('#wzBar');if(!box||!nav||!b)return;box.setAttribute('data-wz',WZ);var has=wzHas();
   wzTextBox();nav.innerHTML=WZN.map(function(t,i){var n=i+1,ok=n<WZ&&(n!==2||has);return '<button type="button" data-wzgo="'+n+'"'+(n===WZ?' aria-current="step"':'')+(ok?' class="ok" title="Volver a '+t+' para cambiarlo" aria-label="Volver a '+t+' para cambiarlo"':'')+'><i>'+(ok?'✓':n)+'</i>'+t+(ok?'<em aria-hidden="true">✎</em>':'')+'</button>'}).join('');wzPrenda(c);
@@ -2241,6 +2251,7 @@ document.addEventListener('click',function(e){var t=e.target.closest&&e.target.c
   if(t.hasAttribute('data-wzfix')){ui.cust.retouch=!ui.cust.retouch;renderCustom();draftSoon();return}
   wpResize('m',(+t.dataset.wzsharp)/wpArea(ui.cust.gar,edKey()).w);renderCustom();draftSoon()});
 function renderCustom(){nfReferenceRender();varUse(ui.cust.gar,ui.cust.vr);sizeFix(ui.cust);var c=ui.cust,_np=wpNormPlaces(c),C=colorsOf(c.gar),cc=C[(C[c.color]&&!C[c.color][2])?c.color:(c.color=okIdx(C))],v=vwOf(c.gar,c.view),pr=custPrice(c);
+  c.hadText=!!liveDes().text.trim();
   var dtb=$('#desTabs');if(dtb){dtb.innerHTML=desTabsHtml();$('#tposBox').innerHTML=tposHtml();wpFontRestore()}
   $('#customPrev').innerHTML=custPrevHtml(c,cc);wpTouch();
   $('#customVw').innerHTML=WZ===3&&viewsOf(c.gar).length>1?wzThumbs(c,cc,v):vwSeg(v,'data-cv',c.gar);
@@ -2503,7 +2514,14 @@ document.addEventListener('click',function(e){var t=e.target.closest('button,a')
   if(ds.send!=null){send();return}
 });
 document.addEventListener('input',function(e){if(e.target.id==='cbText'&&P){P.cbText=e.target.value;var C=colorsOf(P.gar),c=C[P.color]||C[0],pv=$('#cbPrev');if(pv)pv.innerHTML=cbViews(P.d,P.gar,c[1],P.cbText,P.cbPos,P.cbArc);return}});
-document.addEventListener('input',function(e){if(e.target.id==='idea'||e.target.id==='ctext'){clearTimeout(custPrev.t);custPrev.t=setTimeout(custPrev,120);return}var o=e.target.dataset&&e.target.dataset.o;if(!o)return;ORD[o]=e.target.type==='checkbox'?e.target.checked:e.target.value});
+document.addEventListener('input',function(e){if(e.target.id==='idea'||e.target.id==='ctext'){
+  if(e.target.id==='ctext'){
+    var c=ui.cust, present=!!e.target.value.trim();
+    if(present&&!c.hadText){c.moveText=true;c.view=edKey()}
+    if(!present)c.moveText=false;
+    c.hadText=present;
+  }
+  clearTimeout(custPrev.t);custPrev.t=setTimeout(custPrev,120);return}var o=e.target.dataset&&e.target.dataset.o;if(!o)return;ORD[o]=e.target.type==='checkbox'?e.target.checked:e.target.value});
 document.addEventListener('change',function(e){var o=e.target.dataset&&e.target.dataset.o;if(o==='ok'){ORD.ok=e.target.checked}});
 $('#cartBtn').addEventListener('click',function(){ORD.step=1;renderCart();openDlg()});
 /* foto del cliente */
@@ -3023,7 +3041,7 @@ load().then(function(){S.gars=(S.gars||[]).filter(function(g){return GAR[g]});if
 
   /* ===== Anotador privado: solo el dueño. Se ve únicamente en un dispositivo donde ha iniciado sesión en el Prompter de esta misma dirección; el público no ve nada, tampoco con #admin. Misma interfaz que el del Prompter. ===== */
   (function(){
-    var KEY='ef.adm',NK='ef.adm.an',VER='10.34',st=null,AN={notes:[],del:{},pos:null,hidden:false,mini:false,ign:{},noted:{},open:{new:true,wait:false,chk:true,done:false}},RAD={errors:[]},U={tab:'notes',f:'all',type:'bug',src:'web',edit:null,redo:null,send:'all',sync:'',ok:0,busy:false,login:false,err:'',open:false},tm=0,DRAG=null,ST=false;
+    var KEY='ef.adm',NK='ef.adm.an',VER='10.36',st=null,AN={notes:[],del:{},pos:null,hidden:false,mini:false,ign:{},noted:{},open:{new:true,wait:false,chk:true,done:false}},RAD={errors:[]},U={tab:'notes',f:'all',type:'bug',src:'web',edit:null,redo:null,send:'all',sync:'',ok:0,busy:false,login:false,err:'',open:false},tm=0,DRAG=null,ST=false;
     try{st=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
     try{var a0=JSON.parse(localStorage.getItem(NK)||'null');if(a0&&Array.isArray(a0.notes))AN=Object.assign(AN,a0)}catch(e){}
     if(!EF.url||!EF.key||!EF.owner)return;
