@@ -829,6 +829,14 @@ header.top nav .cr-nav{order:5}
 #pkDlg .pk-actions .btn{min-height:44px}
 </style>
 <style id="nf-surface-style">
+.nf-fit{margin:18px 0;padding:14px;border:1px solid var(--line);border-radius:18px;background:var(--card)}
+.nf-fit summary{font-weight:850;cursor:pointer;min-height:32px}
+.nf-fit-stage{position:relative;display:grid;justify-items:center;border-radius:14px;overflow:hidden;background:radial-gradient(ellipse at 72% 26%,#3d2a65,#171629 62%,#11111a)}
+.nf-fit-stage canvas{display:block;width:min(100%,380px);height:auto;aspect-ratio:4/5}
+.nf-fit .nf-fit-angles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin-top:8px}
+.nf-fit-angles .chip{min-height:38px;padding:4px;font-size:11px;color:var(--ink)}
+.nf-fit-angles .chip[aria-pressed=true]{background:var(--brand);color:var(--brand-ink)}
+@media(min-width:560px){.nf-fit .nf-fit-angles{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .nf-hero-icon{width:1.2em;height:1.2em;flex:none;color:#cbbbff}
 .wz-way.main .nf-hero-icon{color:currentColor}
 .nf-hero-icon.nf-icon-puntos{color:#ffd66b}
@@ -2198,6 +2206,65 @@ function osActions(i,k){return (i.offer?'<p class="note">'+crLine(i,k).slice(4)+
 /* peor calidad entre las fotos de una prenda (según el tamaño de cada cara en el plano) */
 function wpZonePpp(z){var a=z.area||{},m=0;(z.layers||[]).forEach(function(l){if(l.kind==='photo'&&l.px&&l.px.w>0&&l.box&&a.w){var cmw=l.box.w*a.w,v=Math.round(l.px.w/(cmw/2.54));if(!m||v<m)m=v}});return m}
 function wpItemPpp(it){var Z=(it.placement&&it.placement.zones)||[],m=0;Z.forEach(function(z){var v=wpZonePpp(z);if(v&&(!m||v<m))m=v});return m}
+var NF_FIT_ANGLES=['Frente','Frente derecha','Perfil derecho','Espalda derecha','Espalda','Espalda izquierda','Perfil izquierdo','Frente izquierda'];
+var NF_FIT_PARTS=[['Superior',['tee','longsleeve','oversize','sweat','hoodie']],['Gorro',['beanie']],['Pantalón',['jogger']]];
+function nfFitOptions(k){return cart.map(function(i,n){return {i:i,n:n}}).filter(function(x){return NF_FIT_PARTS[k][1].indexOf(x.i.gar)>=0})}
+function nfFitHtml(){var groups=NF_FIT_PARTS.map(function(_,k){return nfFitOptions(k)});if(!groups.some(function(g){return g.length}))return '';
+  return '<details class="nf-fit"><summary>Probador del conjunto · 8 ángulos</summary><p class="note">Vista 3D orientativa. Comprueba los centímetros y la posición exacta en las fichas de arriba.</p>'+
+    groups.map(function(g,k){if(g.length<2)return '';return '<label class="f">'+NF_FIT_PARTS[k][0]+' visible<select class="t" data-nf-fit-part="'+k+'">'+g.map(function(x){return '<option value="'+x.n+'">'+esc((GAR[x.i.gar]||x.i.gar)+' · '+x.i.color+' · '+x.i.size)+'</option>'}).join('')+'</select></label>'}).join('')+
+    '<div class="nf-fit-stage"><canvas width="480" height="600" role="img" aria-label="Vista orientativa del conjunto, de frente"></canvas></div><div class="nf-fit-angles" role="group" aria-label="Ángulo del conjunto">'+NF_FIT_ANGLES.map(function(a,k){return '<button type="button" class="chip" data-nf-fit-angle="'+k+'" aria-pressed="'+(k===0)+'">'+a+'</button>'}).join('')+'</div><p class="note" aria-live="polite" data-nf-fit-status></p></details>'}
+function nfFitModel(upper,hat,pants){var surfaces=[],prints=[];
+  var hex=function(i){if(!i)return '#282837';var C=colorsOf(i.gar),x=C.find(function(a){return a[0]===i.color});return x?x[1]:'#292837'};
+  function mesh(rings,color){var loop=[[-.7,1],[.7,1],[1,.6],[1,-.6],[.7,-1],[-.7,-1],[-1,-.6],[-1,.6]];
+    var verts=rings.map(function(r){return loop.map(function(d){return [r[0]+d[0]*r[2],r[1],r[4]+d[1]*r[3]]})});
+    for(var j=0;j<verts.length-1;j++)for(var k=0;k<8;k++){var n=(k+1)%8;surfaces.push({nodes:[verts[j][k],verts[j][n],verts[j+1][n],verts[j+1][k]],color:color,shade:[1.16,1.08,.87,.77,.77,.83,.96,1.1][k]})}
+    surfaces.push({nodes:verts[0],color:color,shade:1.13},{nodes:verts[verts.length-1],color:color,shade:.77})
+  }
+  function art(i,map){if(!i||!i.placement||i.lost)return;var ink=hex(i);i.placement.zones.forEach(function(z){var bounds=map(z.place);if(!bounds)return;wpCartArt(i,ink,z.place).forEach(function(layer){var u=[layer.x,layer.x+layer.w,layer.y,layer.y+layer.h],point=bounds.point;prints.push({face:z.place,href:layer.href,nodes:[point(u[0],u[2]),point(u[1],u[2]),point(u[0],u[3])]})})})}
+  function planar(face,x,y,width,height,z){var sign=face==='back'?-1:1;return {point:function(u,v){return [x+(u-.5)*width*sign,y+v*height,z*sign]}}}
+  var shirt=hex(upper),cap=hex(hat),leg=hex(pants),skin='#ae7968',hair='#292025';
+  var long=upper&&upper.gar!=='tee'&&upper.gar!=='oversize',hood=upper&&upper.gar==='hoodie',wide=upper&&upper.gar==='oversize';
+  mesh([[0,108,10,9,0],[0,132,10,9,0]],skin);
+  mesh([[0,53,12,13,-1],[0,61,20,18,0],[0,95,18,17,1],[0,109,13,13,2],[0,115,8,9,1]],skin);
+  mesh([[0,49,10,11,-1],[0,56,20,19,-2],[0,79,21,18,-3]],hair);
+  if(hood)mesh([[0,91,21,17,-11],[0,113,23,20,-13],[0,139,26,18,-12]],shirt);
+  if(hat){mesh([[0,47,12,11,-1],[0,54,17,16,-1],[0,62,21,19,-1],[0,76,22,20,-1],[0,83,21,19,-1]],cap);if(varOf('beanie',hat.vr).pom==='con')mesh([[0,34,5,5,-1],[0,37,8,8,-1],[0,47,8,8,-1],[0,51,4,4,-1]],cap)}
+  var shoulder=wide?47:42;
+  mesh([[0,124,25,16,0],[0,132,shoulder,18,0],[0,170,shoulder-4,18,0],[0,227,33,16,0],[0,250,35,15,0]],shirt);
+  [-1,1].forEach(function(side){
+    mesh([[side*42,132,13,14,0],[side*50,158,12,13,0],[side*(long?59:55),long?248:171,long?8:11,long?9:12,1]],shirt);
+    mesh([[side*(long?59:55),long?247:170,long?7:9,long?8:10,1],[side*61,258,7,8,1],[side*62,272,6,7,1]],skin);
+    mesh([[side*18,247,18,16,0],[side*19,286,17,15,0],[side*20,334,13,13,0],[side*20,400,10,11,0],[side*20,431,9,10,0]],leg);
+    mesh([[side*20,428,10,11,2],[side*20,437,11,16,6],[side*20,445,11,18,6]],'#22222e');
+  });
+  art(upper,function(face){if(face==='front'||face==='back')return planar(face,0,145,54,87,18.7);
+    if(!long&&face!=='left'&&face!=='right')return null;var sign=face==='left'?1:-1;return {point:function(u,v){var y=157+v*(long?70:12);return [sign*(62+(long?(y-157)*.10:0)),y,(u-.5)*20*sign]}}});
+  art(hat,function(face){return face==='front'?planar(face,0,73,25,10,20):null});
+  art(pants,function(face){return face==='front'?planar(face,19,266,23,48,16.8):null});
+  return {surfaces:surfaces,prints:prints};
+}
+function nfFitDraw(fit){var canvas=fit.querySelector('canvas'),ctx=canvas.getContext('2d');if(!ctx)return;
+  var angle=+(fit.dataset.angle||0),rad=angle*Math.PI/4,c=Math.cos(rad),s=Math.sin(rad),scale=1.26;
+  function garment(k){var select=fit.querySelector('[data-nf-fit-part="'+k+'"]'),choice=nfFitOptions(k)[0];return select?cart[+select.value]:choice&&choice.i}
+  var outfit=nfFitModel(garment(0),garment(1),garment(2));
+  function project(v){return [240+scale*(v[0]*c-v[2]*s),scale*v[1]+5,v[0]*s+v[2]*c]}
+  function item(a){var xy=a.nodes.map(project);return {surface:a,nodes:xy,depth:xy.reduce(function(n,v){return n+v[2]},0)/xy.length}}
+  var visible={front:c,back:-c,left:s,right:-s},pieces=outfit.surfaces.map(item);
+  outfit.prints.filter(function(p){return visible[p.face]>.2}).forEach(function(p){pieces.push(item(p))});
+  pieces.sort(function(a,b){return a.depth-b.depth});ctx.clearRect(0,0,480,600);
+  ctx.fillStyle='#07071088';ctx.beginPath();ctx.ellipse(240,570,85,10,0,0,Math.PI*2);ctx.fill();
+  var imgs=fit.nfImages||(fit.nfImages=new Map());
+  pieces.forEach(function(piece){var a=piece.surface,n=piece.nodes;
+    if(a.href){var im=imgs.get(a.href);if(!im){im=new Image();imgs.set(a.href,im);im.onload=function(){if(fit.isConnected&&fit.open)nfFitDraw(fit)};im.src=a.href}if(!im.complete||!im.naturalWidth)return;
+      var x=n[0],u=n[1],v=n[2];ctx.save();ctx.setTransform((u[0]-x[0])/im.naturalWidth,(u[1]-x[1])/im.naturalWidth,(v[0]-x[0])/im.naturalHeight,(v[1]-x[1])/im.naturalHeight,x[0],x[1]);ctx.drawImage(im,0,0);ctx.restore();return}
+    ctx.beginPath();n.forEach(function(v,j){if(j)ctx.lineTo(v[0],v[1]);else ctx.moveTo(v[0],v[1])});ctx.closePath();ctx.fillStyle=a.color;ctx.fill();ctx.fillStyle=a.shade>=1?'rgba(255,255,255,'+((a.shade-1)*.7)+')':'rgba(0,0,0,'+(1-a.shade)+')';ctx.fill();ctx.strokeStyle='#10101837';ctx.lineWidth=.6;ctx.stroke();
+  });
+  var label=NF_FIT_ANGLES[angle],names=[0,1,2].map(garment).filter(Boolean).map(function(i){return (GAR[i.gar]||i.gar)+' '+i.color});
+  canvas.setAttribute('aria-label',label+' · '+names.join(', '));fit.querySelector('[data-nf-fit-status]').textContent=label+' · '+names.join(' · ');
+}
+document.addEventListener('toggle',function(e){if(e.target.matches('.nf-fit')&&e.target.open)nfFitDraw(e.target)},true);
+document.addEventListener('change',function(e){if(e.target.matches('[data-nf-fit-part]'))nfFitDraw(e.target.closest('.nf-fit'))});
+document.addEventListener('click',function(e){var b=e.target.closest('[data-nf-fit-angle]');if(!b)return;var fit=b.closest('.nf-fit');fit.dataset.angle=b.dataset.nfFitAngle;fit.querySelectorAll('[data-nf-fit-angle]').forEach(function(x){x.setAttribute('aria-pressed',String(x===b))});nfFitDraw(fit)});
 function osReview(){return cart.map(function(i,idx){var C=colorsOf(i.gar),ci=Math.max(0,C.findIndex(function(c){return c[0]===i.color})),hex=C[ci][1],Z=(i.placement&&i.placement.zones)||[];
   var head='<p class="wz-rvh"><b>'+esc(i.title)+'</b> · '+esc(GAR[i.gar]||i.gar)+' '+esc(i.color)+' · talla '+esc(i.size)+' · '+i.qty+' ud.'+(i.retouch?' · 🛠️ con retoque':'')+crApoyoLinea(i)+'</p>';if(!Z.length)return head+osPrice(i)+osActions(i,idx);
   return head+'<div class="wz-rv">'+Z.map(function(z){var f=z.frame||{},a=z.area||{},cm=a.w&&f.w?(Math.round(f.w*a.w*10)/10)+' × '+(Math.round(f.h*a.h*10)/10)+' cm':'';varUse(i.gar,i.vr);return '<figure style="background:'+bgFor(hex)+'"><span class="wz-pic">'+garSvg(i.gar,hex,wpCartArt(i,hex,z.place),true,z.place)+'</span><figcaption><b>'+esc(PN[z.place]||z.place)+'</b>'+cm+(wpZonePpp(z)?'<br><span class="wp-qb '+wpLevel(wpZonePpp(z))+'">'+WP_QTXT[wpLevel(wpZonePpp(z))][0]+' '+WP_QTXT[wpLevel(wpZonePpp(z))][1]+' · '+wpZonePpp(z)+' ppp</span>':'')+'</figcaption></figure>'}).join('')+'</div>'+osPrice(i)+osActions(i,idx)}).join('')}
@@ -2210,7 +2277,7 @@ function renderCart(){var os=osStep(),T=totals(),pickup=S.ship.pickup!==false;$(
     '<div class="cstep"><i>2</i>Tus datos</div><div class="row2"><label class="f">Tu nombre<input class="t" data-o="name" autocomplete="name" value="'+esc(ORD.name)+'"></label><label class="f">Móvil (WhatsApp)<input class="t" data-o="phone" type="tel" autocomplete="tel" inputmode="tel" value="'+esc(ORD.phone)+'"></label></div>'+
     (ORD.deliv==='ship'?'<label class="f">Dirección completa<textarea class="t" data-o="addr" rows="2" autocomplete="street-address" placeholder="Calle, número, piso, código postal y ciudad">'+esc(ORD.addr)+'</textarea></label>':'')+
     '<label class="f">¿Algo más? (opcional)<input class="t" data-o="notes" value="'+esc(ORD.notes)+'" placeholder="Ej.: lo necesito antes del sábado"></label>'+
-    '</div><div class="os3"><div class="cstep first"><i>3</i>Revisa y envía</div>'+(os===3?osReview():'')+'<label class="check"><input type="checkbox" data-o="ok"'+(ORD.ok?' checked':'')+'><span>He revisado talla, color y posiciones. He leído y acepto las <a href="#condiciones" data-legal="cond">condiciones de venta</a> y la <a href="privacidad.html" target="_blank">política de privacidad</a>. Usaréis mis datos solo para gestionar este pedido y escribirme por WhatsApp sobre él.</span></label></div>'+
+    '</div><div class="os3"><div class="cstep first"><i>3</i>Revisa y envía</div>'+(os===3?osReview()+nfFitHtml():'')+'<label class="check"><input type="checkbox" data-o="ok"'+(ORD.ok?' checked':'')+'><span>He revisado talla, color y posiciones. He leído y acepto las <a href="#condiciones" data-legal="cond">condiciones de venta</a> y la <a href="privacidad.html" target="_blank">política de privacidad</a>. Usaréis mis datos solo para gestionar este pedido y escribirme por WhatsApp sobre él.</span></label></div>'+
     '<div class="os-all">'+osSavings(T)+(T.packDesc||T.qd?'':qdHtml(T))+cpHtml(T)+'<div class="tot"><span>'+(T.totalMax?'Total aproximado':'Total')+'</span><span>'+eur(T.total)+(T.totalMax?' – '+eur(T.totalMax):'')+'</span></div>'+(T.totalMax?'<div class="note">Depende del modelo de prenda; te confirmamos el precio exacto.</div>':'')+'<div class="note">'+(T.ship?'Incluye envío '+eur(T.ship)+'. ':ORD.deliv==='ship'?'Envío gratis. ':'')+''+(cart.some(function(i){return i.kind==='custom'})?'No pagas nada ahora: primero te mandamos la prueba del diseño.':((S.pay&&(S.pay.bizum||S.pay.iban))?'Al enviarlo te decimos cómo pagar (Bizum o transferencia).':'No pagas nada ahora: te escribimos para confirmar.'))+'</div>'+
     (ORD.err?'<div class="err os-err" role="alert" tabindex="-1">'+esc(ORD.err)+'</div>':'')+'</div></div><div class="os-bar">'+(os>1?'<button type="button" class="btn alt wz-back" data-osgo="'+(os-1)+'" aria-label="Paso anterior">‹</button>':'')+(os<3?'<button type="button" class="btn block" data-osgo="'+(os+1)+'">'+(os===1?'Siguiente: entrega':'Revisar el pedido')+' ›</button>':'<button class="btn block" data-send'+(ORD.busy?' disabled':'')+'>'+(ORD.busy?'Enviando…':'Enviar pedido')+'</button>')+'</div></div>'}
 function payHtml(c,total,custom){var P=S.pay||{},w=[];if(custom)return '<p class="note" style="font-size:17px;max-width:40ch;margin:6px auto 20px">Ahora preparamos la <b>prueba de tu diseño</b> y te la mandamos por WhatsApp. Cuando te guste, pagas'+((P.bizum||P.iban)?' por '+[P.bizum?'Bizum':'',P.iban?'transferencia':''].filter(Boolean).join(' o '):'')+' y nos ponemos con ello. Guarda este código.</p>';if(P.bizum)w.push('<div class="pay-w"><b>📲 Bizum</b><span>'+esc(P.bizum)+'</span></div>');if(P.iban)w.push('<div class="pay-w"><b>🏦 Transferencia</b><span>'+esc(P.iban)+(P.holder?'<br><small>'+esc(P.holder)+'</small>':'')+'</span></div>');
@@ -2789,7 +2856,7 @@ load().then(function(){S.gars=(S.gars||[]).filter(function(g){return GAR[g]});if
 
   /* ===== Anotador privado: solo el dueño. Se ve únicamente en un dispositivo donde ha iniciado sesión en el Prompter de esta misma dirección; el público no ve nada, tampoco con #admin. Misma interfaz que el del Prompter. ===== */
   (function(){
-    var KEY='ef.adm',NK='ef.adm.an',VER='10.27',st=null,AN={notes:[],del:{},pos:null,hidden:false,mini:false,ign:{},noted:{},open:{new:true,wait:false,chk:true,done:false}},RAD={errors:[]},U={tab:'notes',f:'all',type:'bug',src:'web',edit:null,redo:null,send:'all',sync:'',ok:0,busy:false,login:false,err:'',open:false},tm=0,DRAG=null,ST=false;
+    var KEY='ef.adm',NK='ef.adm.an',VER='10.28',st=null,AN={notes:[],del:{},pos:null,hidden:false,mini:false,ign:{},noted:{},open:{new:true,wait:false,chk:true,done:false}},RAD={errors:[]},U={tab:'notes',f:'all',type:'bug',src:'web',edit:null,redo:null,send:'all',sync:'',ok:0,busy:false,login:false,err:'',open:false},tm=0,DRAG=null,ST=false;
     try{st=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
     try{var a0=JSON.parse(localStorage.getItem(NK)||'null');if(a0&&Array.isArray(a0.notes))AN=Object.assign(AN,a0)}catch(e){}
     if(!EF.url||!EF.key||!EF.owner)return;
