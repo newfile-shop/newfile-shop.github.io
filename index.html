@@ -829,6 +829,7 @@ header.top nav .cr-nav{order:5}
 #pkDlg .pk-actions .btn{min-height:44px}
 </style>
 <style id="nf-surface-style">
+.nf-fit-modes{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.nf-fit-modes .chip[aria-pressed=true]{background:var(--brand);color:var(--brand-ink)}.nf-fit [hidden]{display:none}.nf-fit-catalogue{display:grid;gap:9px}.nf-fit-catalogue h4{margin:0 0 4px}.nf-fit-product-views{display:flex;gap:8px}.nf-fit-product-views figure{flex:1;min-width:0;margin:0;border-radius:12px;overflow:hidden;text-align:center}.nf-fit-product-views svg{display:block;height:clamp(90px,24vw,185px);width:100%}.nf-fit-product-views figcaption{padding:5px;color:#15182b;font-size:12px;font-weight:700}
 .nf-fit{margin:18px 0;padding:14px;border:1px solid var(--line);border-radius:18px;background:var(--card)}
 .nf-fit summary{font-weight:850;cursor:pointer;min-height:32px}
 .nf-fit-picks{display:grid;gap:8px;margin:12px 0}.nf-fit-picks .f{min-width:0;margin:0}.nf-fit-picks select{max-width:100%;text-overflow:ellipsis}.nf-fit-choice{display:grid;gap:3px;margin:0;padding:8px 10px;border-radius:10px;background:var(--paper);font-size:13px}.nf-fit-choice span{color:var(--ink2);overflow-wrap:anywhere}
@@ -2215,62 +2216,76 @@ function nfFitChoice(x){var i=x.i,files=i.file&&i.file.name,detail=i.kind==='cus
   var variant=VARS[i.gar]?varTxt(i.gar,i.vr):'';return '#'+(x.n+1)+' · '+(GAR[i.gar]||i.gar)+' · '+i.color+' · '+i.size+(variant?' · '+variant:'')+(detail?' · '+detail:'');
 }
 function nfFitHtml(){var groups=NF_FIT_PARTS.map(function(_,k){return nfFitOptions(k)});if(!groups.some(function(g){return g.length}))return '';
-  return '<details class="nf-fit"><summary>Probador del conjunto · 8 ángulos</summary><p class="note">Combina las prendas de tu pedido y arrastra para girar el modelo. El color, el corte y la colocación son orientativos. Consulta las fichas de arriba para comprobar las variantes y medidas de tu pedido.</p>'+
+  return '<details class="nf-fit" data-mode="model"><summary>Probador del conjunto · 8 ángulos</summary><p class="note">Combina las prendas de tu pedido. Mira el conjunto puesto en «Sobre el modelo» y compara los detalles con «Fotos de la prenda».</p>'+
     '<div class="nf-fit-picks">'+groups.map(function(g,k){if(!g.length)return '';var title=NF_FIT_PARTS[k][0];if(g.length===1)return '<p class="nf-fit-choice"><strong>'+title+'</strong><span>'+esc(nfFitChoice(g[0]))+'</span></p>';return '<label class="f">'+title+' del conjunto<select class="t" data-nf-fit-part="'+k+'">'+g.map(function(x){return '<option value="'+x.n+'">'+esc(nfFitChoice(x))+'</option>'}).join('')+'</select></label>'}).join('')+'</div>'+
-    '<div class="nf-fit-stage"><canvas width="480" height="600" role="img" aria-label="Vista orientativa del conjunto, de frente"></canvas></div><div class="nf-fit-angles" role="group" aria-label="Ángulo del conjunto">'+NF_FIT_ANGLES.map(function(a,k){return '<button type="button" class="chip" data-nf-fit-angle="'+k+'" aria-pressed="'+(k===0)+'">'+a+'</button>'}).join('')+'</div><p class="note" aria-live="polite" data-nf-fit-status></p></details>'}
+    '<div class="nf-fit-modes" role="group" aria-label="Tipo de vista"><button type="button" class="chip" data-nf-fit-mode="catalogue" aria-pressed="false">Fotos de la prenda</button><button type="button" class="chip" data-nf-fit-mode="model" aria-pressed="true">Sobre el modelo</button></div><p class="note" data-nf-fit-model-note>Arrastra para girar. El montaje muestra tu color y estampado. Las fotos de catálogo conservan el detalle de la prenda.</p><div class="nf-fit-catalogue" hidden></div><div class="nf-fit-stage"><canvas width="480" height="600" role="img" aria-label="Vista orientativa del conjunto, de frente"></canvas></div><div class="nf-fit-angles" role="group" aria-label="Ángulo del conjunto">'+NF_FIT_ANGLES.map(function(a,k){return '<button type="button" class="chip" data-nf-fit-angle="'+k+'" aria-pressed="'+(k===0)+'">'+a+'</button>'}).join('')+'</div><p class="note" aria-live="polite" data-nf-fit-status></p></details>'}
 // Each cell uses the same 320 × 443 crop. Planes are the visible fabric bounds in each pose.
 var NF_FIT_TORSO=[[114,94,205,211,-1],[116,108,164,208,-10],null,[154,96,219,212,-7],[113,92,207,212,0],[109,96,173,212,7],null,[155,108,205,208,10]];
 var NF_FIT_SLEEVE=[null,[177,114,196,154,0],[149,108,172,154,0],[132,110,151,155,0],null,[174,109,193,155,0],[145,108,168,154,0],[123,114,143,154,0]];
 var NF_FIT_HAT=[[143,29,178,43,0],[137,29,163,43,-2],null,null,null,null,null,[154,29,180,43,2]];
 var NF_FIT_LEG=[[163,233,204,288,0],[156,233,182,286,-4],null,null,null,null,null,[165,233,189,286,4]];
-function nfFitRGB(item){var swatch=item&&colorsOf(item.gar).find(function(c){return c[0]===item.color}),hex=swatch&&swatch[1];
-  if(!/^#[0-9a-f]{6}$/i.test(hex||'')||hex.toLowerCase()==='#17181c')return null;
-  return [parseInt(hex.slice(1,3),16),parseInt(hex.slice(3,5),16),parseInt(hex.slice(5,7),16)]
+function nfFitGarment(fit,k){var select=fit.querySelector('[data-nf-fit-part="'+k+'"]'),choice=nfFitOptions(k)[0];return select?cart[+select.value]:choice&&choice.i}
+function nfFitCatalog(fit,angle){var faces=[['front'],['front','right'],['right'],['back','right'],['back'],['back','left'],['left'],['front','left']][angle];
+  fit.querySelector('.nf-fit-catalogue').innerHTML=NF_FIT_PARTS.map(function(_,k){var i=nfFitGarment(fit,k);if(!i)return '';
+    var C=colorsOf(i.gar),hex=(C.find(function(c){return c[0]===i.color})||C[0])[1],technical=viewsOf(i.gar),shown=faces.filter(function(f){return technical.indexOf(f)>=0});
+    if(!shown.length)shown=['front'];varUse(i.gar,i.vr);
+    return '<section><h4>'+esc((GAR[i.gar]||i.gar)+' · '+i.color)+'</h4><div class="nf-fit-product-views">'+shown.map(function(f){
+      var art=i.placement?wpCartArt(i,hex,f):f==='front'?i.img||i.photoUrl||'':'';
+      return '<figure style="background:'+bgFor(hex)+'">'+garSvg(i.gar,hex,art,true,f)+'<figcaption>'+esc(PN[f]||f)+'</figcaption></figure>'
+    }).join('')+'</div></section>'
+  }).join('');fit.querySelector('[data-nf-fit-status]').textContent=NF_FIT_ANGLES[angle]+' · fotos de catálogo';
 }
-// Same swatch × neutral fabric shading as the product viewer. Masks encode cloth independently of lighting.
-function nfFitTint(ctx,mask,sx,sy,items,pomX){
-  var colors=items.map(nfFitRGB);if(!colors.some(Boolean))return;
-  var stencil=ctx.canvas.nfMask;
-  if(!stencil){stencil=document.createElement('canvas');stencil.width=320;stencil.height=443;ctx.canvas.nfMask=stencil}
-  var m=stencil.getContext('2d',{willReadFrequently:true});m.drawImage(mask,sx,sy,320,443,0,0,320,443);
-  var alpha=m.getImageData(0,0,320,443).data,frame=ctx.getImageData(0,0,320,443),pixels=frame.data;
-  for(var y=0;y<402;y++)for(var x=83;x<239;x++){
-    var j=(y*320+x)*4,part=alpha[j]>=alpha[j+1]&&alpha[j]>=alpha[j+2]?0:alpha[j+1]>=alpha[j+2]?1:2;
-    var coverage=alpha[j+part]/255;
-    if(pomX!=null&&y<19&&Math.hypot((x-pomX)/8,(y-10)/8)<1){part=1;coverage=Math.max(coverage,Math.min(1,(1-Math.hypot((x-pomX)/8,(y-10)/8))*5))}
-    var color=colors[part];if(!color||coverage<.015)continue;
-    var r=pixels[j],g=pixels[j+1],b=pixels[j+2],light=(r*54+g*183+b*19)/256;
-    // A hand may overlap the trousers in diagonal poses. Protect warm skin, including shaded pixels.
-    var skin=Math.max(0,Math.min(1,(r-b-6)/11))*Math.max(0,Math.min(1,(r-26)/16));
-    coverage*=1-skin;
-    var shade=Math.min(1.26,.32+.88*(1-Math.exp(-light/25)));
-    pixels[j]=r+(color[0]*shade-r)*coverage;
-    pixels[j+1]=g+(color[1]*shade-g)*coverage;
-    pixels[j+2]=b+(color[2]*shade-b)*coverage;
-  }ctx.putImageData(frame,0,0)
+function nfFitColor(item){var row=item&&colorsOf(item.gar).find(function(c){return c[0]===item.color}),hex=row&&row[1];
+  return /^#[0-9a-f]{6}$/i.test(hex||'')?hex.toLowerCase():'#17181c';
+}
+function nfFitReady(img){return img&&img.complete&&img.naturalWidth>0}
+function nfFitDye(cloth,matte,sx,sy,colors){
+  var mask=cloth.canvas.nfMask;
+  if(!mask){mask=document.createElement('canvas');mask.width=320;mask.height=443;cloth.canvas.nfMask=mask}
+  var m=mask.getContext('2d',{willReadFrequently:true});m.drawImage(matte,sx,sy,320,443,0,0,320,443);
+  var cover=m.getImageData(0,0,320,443).data,frame=cloth.getImageData(0,0,320,443),data=frame.data;
+  var rgb=colors.map(function(hex){return hex.slice(1).match(/../g).map(function(s){return parseInt(s,16)})});
+  for(var i=0;i<data.length;i+=4){
+    var part=cover[i]>=cover[i+1]&&cover[i]>=cover[i+2]?0:cover[i+1]>=cover[i+2]?1:2,alpha=cover[i+part]/255;
+    if(alpha<.008)continue;
+    var r=data[i],g=data[i+1],b=data[i+2],shade=Math.min(1,(r*.2126+g*.7152+b*.0722)/240),color=rgb[part];
+    data[i]=r+(color[0]*shade-r)*alpha;data[i+1]=g+(color[1]*shade-g)*alpha;data[i+2]=b+(color[2]*shade-b)*alpha;
+  }
+  cloth.putImageData(frame,0,0)
 }
 function nfFitDraw(fit){var canvas=fit.querySelector('canvas'),ctx=canvas.getContext('2d');if(!ctx)return;
   var angle=+(fit.dataset.angle||0),view=NF_FIT_ANGLES[angle],status=fit.querySelector('[data-nf-fit-status]');
-  function garment(k){var select=fit.querySelector('[data-nf-fit-part="'+k+'"]'),choice=nfFitOptions(k)[0];return select?cart[+select.value]:choice&&choice.i}
-  var top=garment(0),hat=garment(1),pants=garment(2),kind=top&&['hoodie','sweat','longsleeve'].indexOf(top.gar)>=0?top.gar:'tee';
+  if(fit.dataset.mode!=='model'){nfFitCatalog(fit,angle);return}
+  var top=nfFitGarment(fit,0),hat=nfFitGarment(fit,1),pants=nfFitGarment(fit,2),kind=top&&['hoodie','sweat','longsleeve'].indexOf(top.gar)>=0?top.gar:'tee';
   var imgs=fit.nfImages||(fit.nfImages=new Map());
   function load(src){var image=imgs.get(src);if(!image){image=new Image();imgs.set(src,image);image.onload=image.onerror=function(){if(fit.isConnected&&fit.open)nfFitDraw(fit)};image.src=src}return image}
-  var image=load(nfCampaignSrc('fit-'+kind)),names=[top,hat,pants].filter(Boolean).map(function(i){return (GAR[i.gar]||i.gar)+' '+i.color});
+  var picks=[top,hat,pants],colors=picks.map(nfFitColor),colored=colors.some(function(hex){return hex!=='#17181c'});
+  var names=picks.filter(Boolean).map(function(i){return (GAR[i.gar]||i.gar)+' '+i.color});
+  var image=load(nfCampaignSrc('fit-'+(colored?'light-':'')+kind)),matte=colored?load(nfCampaignSrc('fit-matte-'+kind)):null;
+  var pom=hat&&varOf(hat.gar,hat.vr).pom==='con',elastic=pants&&varOf(pants.gar,pants.vr).waist==='sincordones';
+  var waistX=[143,127,null,null,null,null,null,163][angle],variant=(pom||(elastic&&waistX!=null))?load(nfCampaignSrc(colored?'fit-light-variantes':'fit-variantes')):null;
+  var variantMask=colored&&variant?load(nfCampaignSrc('fit-matte-variantes')):null;
   canvas.setAttribute('aria-label',view+' · '+names.join(', '));
-  ctx.clearRect(0,0,480,600);fit.dataset.frame='';
-  if(!image.complete||!image.naturalWidth){status.textContent=image.complete?'No se pudo cargar la vista. Usa las fichas de las prendas.':'Cargando el modelo…';return}
+  ctx.clearRect(0,0,480,600);fit.dataset.frame='';fit.dataset.prints='';
+  var required=colored?[image,matte]:[image];
+  if(required.some(function(img){return !nfFitReady(img)})){status.textContent=required.some(function(img){return img.complete&&!img.naturalWidth})?'No se pudo cargar la vista. Usa las fotos del catálogo.':'Cargando el conjunto…';return}
   var scale=600/443,left=(480-320*scale)/2,frame=fit.nfFrame;
   if(!frame){frame=document.createElement('canvas');frame.width=320;frame.height=443;fit.nfFrame=frame}
-  var cloth=frame.getContext('2d',{willReadFrequently:true});
-  cloth.drawImage(image,(angle%4)*320,Math.floor(angle/4)*443,320,443,0,0,320,443);
-  var pom=hat&&varOf(hat.gar,hat.vr).pom==='con',elastic=pants&&varOf(pants.gar,pants.vr).waist==='sincordones';
-  var waistX=[143,127,null,null,null,null,null,163][angle],variant=(pom||(elastic&&waistX!=null))?load(nfCampaignSrc('fit-variantes')):null;
-  if(variant&&variant.complete&&variant.naturalWidth){var sx=(angle%4)*320,sy=Math.floor(angle/4)*443;
+  var cloth=frame.getContext('2d',{willReadFrequently:true}),sx=(angle%4)*320,sy=Math.floor(angle/4)*443;
+  cloth.drawImage(image,sx,sy,320,443,0,0,320,443);
+  if(nfFitReady(variant)&&!colored){
     if(pom)cloth.drawImage(variant,sx+122,sy,73,21,122,0,73,21);
     if(elastic&&waistX!=null)cloth.drawImage(variant,sx+waistX,sy+224,29,36,waistX,224,29,36);
   }
-  var dye=[top,hat,pants],skin=dye.some(nfFitRGB)?load(nfCampaignSrc('fit-alpha-'+(kind==='tee'?'tee':'long'))):null;
-  if(skin&&skin.complete&&skin.naturalWidth)nfFitTint(cloth,skin,(angle%4)*320,Math.floor(angle/4)*443,dye,pom&&variant&&variant.naturalWidth?[160,168,183,177,160,141,139,147][angle]:null);
+  if(colored){
+    if(nfFitReady(variant)&&nfFitReady(variantMask)){
+      var merged=fit.nfVariantMask;if(!merged){merged=document.createElement('canvas');merged.width=320;merged.height=443;fit.nfVariantMask=merged}
+      var mc=merged.getContext('2d');mc.drawImage(matte,sx,sy,320,443,0,0,320,443);
+      function patch(x,y,w,h){cloth.drawImage(variant,sx+x,sy+y,w,h,x,y,w,h);mc.drawImage(variantMask,sx+x,sy+y,w,h,x,y,w,h)}
+      if(pom)patch(122,0,73,22);if(elastic&&waistX!=null)patch(waistX,225,29,36);
+      nfFitDye(cloth,merged,0,0,colors);
+    }else nfFitDye(cloth,matte,sx,sy,colors);
+  }
   ctx.save();ctx.translate(left,0);ctx.scale(scale,scale);ctx.drawImage(frame,0,0);
   var painted=[];
   function print(item,face,plane,extend){if(!item||!item.placement||item.lost||!face||!plane||!item.placement.zones.some(function(z){return z.place===face}))return;
@@ -2289,7 +2304,11 @@ function nfFitDraw(fit){var canvas=fit.querySelector('canvas'),ctx=canvas.getCon
 function nfFitTurn(fit,angle){angle=(angle%8+8)%8;fit.dataset.angle=String(angle);fit.querySelectorAll('[data-nf-fit-angle]').forEach(function(b){b.setAttribute('aria-pressed',String(+b.dataset.nfFitAngle===angle))});nfFitDraw(fit)}
 document.addEventListener('toggle',function(e){if(e.target.matches('.nf-fit')&&e.target.open)nfFitDraw(e.target)},true);
 document.addEventListener('change',function(e){if(e.target.matches('[data-nf-fit-part]'))nfFitDraw(e.target.closest('.nf-fit'))});
-document.addEventListener('click',function(e){var b=e.target.closest('[data-nf-fit-angle]');if(b)nfFitTurn(b.closest('.nf-fit'),+b.dataset.nfFitAngle)});
+document.addEventListener('click',function(e){var b=e.target.closest('[data-nf-fit-mode],[data-nf-fit-angle]');if(!b)return;var fit=b.closest('.nf-fit');
+  if(b.hasAttribute('data-nf-fit-angle')){nfFitTurn(fit,+b.dataset.nfFitAngle);return}
+  var model=b.dataset.nfFitMode==='model';fit.dataset.mode=b.dataset.nfFitMode;fit.querySelector('.nf-fit-stage').hidden=!model;fit.querySelector('[data-nf-fit-model-note]').hidden=!model;fit.querySelector('.nf-fit-catalogue').hidden=model;
+  fit.querySelectorAll('[data-nf-fit-mode]').forEach(function(x){x.setAttribute('aria-pressed',String(x===b))});nfFitDraw(fit)
+});
 document.addEventListener('pointerdown',function(e){var canvas=e.target.closest('.nf-fit canvas');if(!canvas||e.button!==0||!e.isPrimary)return;
   canvas.nfDrag={id:e.pointerId,x:e.clientX,angle:+(canvas.closest('.nf-fit').dataset.angle||0)};try{canvas.setPointerCapture(e.pointerId)}catch(_){}
 });
@@ -2888,7 +2907,7 @@ load().then(function(){S.gars=(S.gars||[]).filter(function(g){return GAR[g]});if
 
   /* ===== Anotador privado: solo el dueño. Se ve únicamente en un dispositivo donde ha iniciado sesión en el Prompter de esta misma dirección; el público no ve nada, tampoco con #admin. Misma interfaz que el del Prompter. ===== */
   (function(){
-    var KEY='ef.adm',NK='ef.adm.an',VER='10.30',st=null,AN={notes:[],del:{},pos:null,hidden:false,mini:false,ign:{},noted:{},open:{new:true,wait:false,chk:true,done:false}},RAD={errors:[]},U={tab:'notes',f:'all',type:'bug',src:'web',edit:null,redo:null,send:'all',sync:'',ok:0,busy:false,login:false,err:'',open:false},tm=0,DRAG=null,ST=false;
+    var KEY='ef.adm',NK='ef.adm.an',VER='10.31',st=null,AN={notes:[],del:{},pos:null,hidden:false,mini:false,ign:{},noted:{},open:{new:true,wait:false,chk:true,done:false}},RAD={errors:[]},U={tab:'notes',f:'all',type:'bug',src:'web',edit:null,redo:null,send:'all',sync:'',ok:0,busy:false,login:false,err:'',open:false},tm=0,DRAG=null,ST=false;
     try{st=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
     try{var a0=JSON.parse(localStorage.getItem(NK)||'null');if(a0&&Array.isArray(a0.notes))AN=Object.assign(AN,a0)}catch(e){}
     if(!EF.url||!EF.key||!EF.owner)return;
