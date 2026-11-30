@@ -924,6 +924,7 @@ header.top nav .nf-nav-artist{white-space:nowrap;order:6}
 .nf-loyalty{display:grid;gap:9px;margin:14px 0}.nf-loyalty article{background:var(--card);padding:11px 13px;border:1px solid var(--line);border-radius:12px}
 .nf-loyalty article b{display:block}.nf-loyalty article p{margin:4px 0}
 .nf-loyalty .nf-order-steps{display:flex;flex-wrap:wrap;gap:5px;list-style:none;padding:0;margin:7px 0 0}
+.nf-loyalty progress{width:100%;accent-color:#7750ec}.nf-loyalty .nf-order-steps li.on{background:#d8f39a;color:#1e2b11;border-color:#a8c86b}
 .nf-loyalty .nf-order-steps li{border:1px solid var(--line);border-radius:8px;padding:4px 6px;font-size:12px;color:var(--ink2)}
 #nfWelcomeDlg .nf-loyalty article{background:#29203d;border-color:#916ada66}
 #nfWelcomeDlg .nf-loyalty .nf-order-steps li{color:#eee2ff;border-color:#916ada88}
@@ -1455,8 +1456,86 @@ function welcomeLater(){
   }
   openWelcome();
 }
-function nfLoyaltySummary(){
-  return '<section class="nf-loyalty" aria-label="Recompensas por compras"><strong>Recompensas por compras · próximas</strong><article><b>Cada cinco pedidos confirmados</b><p>Recibirás el 15 % de lo pagado por las prendas como saldo para tu siguiente compra.</p><ol class="nf-order-steps" aria-label="Los cinco pasos del programa">'+[1,2,3,4,5].map(function(i){return '<li>'+i+(i===1?' pedido':' pedidos')+'</li>'}).join('')+'</ol></article><article><b>Por cada 100 € gastados</b><p>Obtendrás un 20 % de descuento en la siguiente compra.</p></article><p class="note">El progreso y los avisos personales se mostrarán cuando esté activo el vínculo con tu WhatsApp. Estos premios aún no están disponibles.</p></section>';
+var NF_LOYALTY={owner:'',phase:'',data:null,phone:'',message:'',link:''};
+function nfLoyaltyBody(interactive){
+  var d=NF_LOYALTY.data,html='<strong>Recompensas por compras</strong>';
+  if(d){
+    var missing=d.pedidos_faltan,steps=[1,2,3,4,5].map(function(i){
+      var done=i<=d.pedidos_ciclo;
+      return '<li'+(done?' class="on" aria-label="Pedido '+i+' confirmado"':'')+'>'+(done?'✓ ':'')+i+(i===1?' pedido':' pedidos')+'</li>';
+    }).join('');
+    html+='<article><b>'+d.pedidos_ciclo+' de 5 pedidos</b><ol class="nf-order-steps" aria-label="Pedidos del ciclo">'+steps+'</ol><p>Te '+(missing===1?'queda 1 pedido':'quedan '+missing+' pedidos')+' para recibir el 15 % como saldo.</p></article>'+
+      '<article><b>'+eur(d.euros_ciclo/100)+' de 100,00 €</b><progress max="10000" value="'+d.euros_ciclo+'" aria-label="Gasto del ciclo"></progress><p>Te faltan '+eur(d.centimos_faltan/100)+' para ganar otro 20 %.</p></article>'+
+      '<article><b>Premios disponibles</b><p>'+d.tramos+' descuentos del 20 % · '+eur(d.saldo/100)+' de saldo</p></article>';
+    if(d.ajuste_pendiente)html+='<p class="note">Un ajuste por devolución está pendiente de compensar.</p>';
+    if(interactive&&Array.isArray(d.recientes)&&d.recientes.length)html+='<details><summary>Últimos pedidos confirmados</summary><ul>'+d.recientes.map(function(order){
+      return '<li>'+esc(order.codigo)+' · '+eur(order.neto/100)+'</li>';
+    }).join('')+'</ul></details>';
+    if(interactive)html+='<p class="note">WhatsApp vinculado '+esc(d.whatsapp)+'. <button type="button" class="chip" data-nf-fid-refresh>Actualizar</button></p>';
+    return html;
+  }
+  html+='<article><b>Cada 5 pedidos confirmados</b><p>15 % de lo pagado por los artículos como saldo.</p></article>'+
+    '<article><b>Por cada 100 € gastados</b><p>20 % de descuento en la siguiente compra.</p></article>';
+  if(!interactive)return html+'<p class="note">Consulta esta función desde Mi cuenta.</p>';
+  if(!crSess())return html+'<p class="note">Entra con Google para consultar la disponibilidad.</p>';
+  if(NF_LOYALTY.phase==='unlinked')html+='<p>Vincula el WhatsApp que usas en tus pedidos para ver tu progreso.</p><form data-nf-fid-form><label class="f">WhatsApp con prefijo internacional<input class="t" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+34 600 000 000" required value="'+esc(NF_LOYALTY.phone)+'"></label><button class="btn alt" type="submit">Pedir código para WhatsApp</button></form>'+
+    (NF_LOYALTY.link?'<p><a class="btn wa" href="'+esc(NF_LOYALTY.link)+'" target="_blank" rel="noopener">Abrir WhatsApp y enviar el código</a></p><p class="note">Tienes diez minutos. Vuelve aquí después del mensaje de confirmación.</p>':'')+
+    '<button type="button" class="chip" data-nf-fid-refresh>Comprobar vínculo</button>';
+  else if(NF_LOYALTY.phase==='loading')html+='<p role="status">Consultando tu progreso…</p>';
+  else html+='<p class="note">Todavía no se puede consultar el progreso de fidelidad.</p><button type="button" class="chip" data-nf-fid-refresh>Reintentar</button>';
+  if(NF_LOYALTY.message)html+='<p role="status">'+esc(NF_LOYALTY.message)+'</p>';
+  return html;
+}
+function nfLoyaltySummary(interactive){
+  return '<section class="nf-loyalty" data-nf-fid-view="'+(interactive?'account':'offer')+'" aria-label="Recompensas por compras">'+nfLoyaltyBody(interactive)+'</section>';
+}
+function nfLoyaltyPaint(){
+  $$('[data-nf-fid-view]').forEach(function(box){box.innerHTML=nfLoyaltyBody(box.dataset.nfFidView==='account')});
+}
+function nfLoyaltyLoad(force){
+  var s=crSess();
+  if(!s||!crReady())return;
+  if(NF_LOYALTY.owner!==s.uid)NF_LOYALTY={owner:s.uid,phase:'',data:null,phone:'',message:'',link:''};
+  var view=NF_LOYALTY;
+  if(view.phase==='loading'||(!force&&view.phase))return;
+  view.phase='loading';view.message='';nfLoyaltyPaint();
+  crRpc('ef_fidelidad_progreso',{p_tienda:EF.owner}).then(function(d){
+    if(NF_LOYALTY!==view||!crSess()||crSess().uid!==s.uid)return;
+    view.phase=d?'ready':'unlinked';view.data=d;
+    if(d){
+      view.link='';
+      try{
+        var key='nf.fid.aviso.'+s.uid;
+        if(!sessionStorage.getItem(key)){
+          sessionStorage.setItem(key,'1');
+          say('Fidelidad · Te '+(d.pedidos_faltan===1?'queda 1 pedido':'quedan '+d.pedidos_faltan+' pedidos')+' para el saldo del 15 %. Te faltan '+eur(d.centimos_faltan/100)+' para otro 20 %.');
+        }
+      }catch(e){}
+    }
+    nfLoyaltyPaint();
+  },function(){if(NF_LOYALTY===view){view.phase='unavailable';view.data=null;nfLoyaltyPaint()}});
+}
+document.addEventListener('click',function(e){
+  if(e.target.closest('[data-nf-fid-refresh]'))nfLoyaltyLoad(true);
+});
+document.addEventListener('submit',function(e){
+  if(!e.target.matches('[data-nf-fid-form]'))return;
+  e.preventDefault();
+  var form=e.target,view=NF_LOYALTY,raw=form.elements.phone.value.trim(),digits=raw.replace(/[\s()+-]/g,'');
+  if(/^\d{9}$/.test(digits))digits='34'+digits;
+  if(!/^[1-9]\d{8,14}$/.test(digits)){view.message='Introduce un móvil con prefijo internacional.';nfLoyaltyPaint();return}
+  if(!waLink('')){view.message='El WhatsApp de la tienda todavía no está disponible.';nfLoyaltyPaint();return}
+  view.phone=raw;view.message='';form.querySelector('button').disabled=true;
+  crRpc('ef_fidelidad_whatsapp_iniciar',{p_tienda:EF.owner,p_numero:digits}).then(function(code){
+    if(NF_LOYALTY!==view)return;
+    if(!/^[a-f0-9]{32}$/.test(code))throw Error('No se pudo preparar el código.');
+    view.link=waLink('VINCULAR '+code);nfLoyaltyPaint();
+  }).catch(function(err){if(NF_LOYALTY===view){view.message=err.message;nfLoyaltyPaint()}});
+});
+function nfLoyaltyCheckout(){
+  var d=NF_LOYALTY.data,s=crSess();
+  if(!s||NF_LOYALTY.owner!==s.uid||!d||(!d.tramos&&!d.saldo))return '';
+  return '<label class="check"><input type="checkbox" data-o="fidelidad"'+(ORD.fidelidad?' checked':'')+'><span>Usar mis recompensas con los códigos de este pedido. El taller confirmará el total antes del cobro.</span></label>';
 }
 function nfAccountPaint(){
   $$('[data-nf-account]').forEach(function(b){var label=crSess()?'Mi cuenta':'Iniciar sesión con Google';if(b.textContent!==label)b.textContent=label});
@@ -1469,8 +1548,8 @@ document.addEventListener('click',function(e){
   else if(crReady())crSignIn(false);
   else say('El inicio con Google no está disponible ahora.');
 });
-document.addEventListener('DOMContentLoaded',nfAccountPaint,{once:true});
-window.addEventListener('storage',function(e){if(e.key===CRK)nfAccountPaint()});
+document.addEventListener('DOMContentLoaded',function(){nfAccountPaint();nfLoyaltyLoad(false)},{once:true});
+window.addEventListener('storage',function(e){if(e.key===CRK){nfAccountPaint();if(!crSess()){NF_LOYALTY={owner:'',phase:'',data:null,phone:'',message:'',link:''};ORD.fidelidad=false}else nfLoyaltyLoad(false)}});
 function openWelcome(){
   var W=welcomeS(),dlg=document.getElementById('nfWelcomeDlg');
   if(!W.on||W.pctG<=0)return;
@@ -2551,7 +2630,7 @@ function renderCart(){var os=osStep(),T=totals(),pickup=S.ship.pickup!==false;$(
     '<div class="cstep"><i>2</i>Tus datos</div><div class="row2"><label class="f">Tu nombre<input class="t" data-o="name" autocomplete="name" value="'+esc(ORD.name)+'"></label><label class="f">Móvil (WhatsApp)<input class="t" data-o="phone" type="tel" autocomplete="tel" inputmode="tel" value="'+esc(ORD.phone)+'"></label></div>'+
     (ORD.deliv==='ship'?'<label class="f">Dirección completa<textarea class="t" data-o="addr" rows="2" autocomplete="street-address" placeholder="Calle, número, piso, código postal y ciudad">'+esc(ORD.addr)+'</textarea></label>':'')+
     '<label class="f">¿Algo más? (opcional)<input class="t" data-o="notes" value="'+esc(ORD.notes)+'" placeholder="Ej.: lo necesito antes del sábado"></label>'+
-    '</div><div class="os3"><div class="cstep first"><i>3</i>Revisa y envía</div>'+(os===3?osReview()+nfFitHtml():'')+'<label class="check"><input type="checkbox" data-o="ok"'+(ORD.ok?' checked':'')+'><span>He revisado talla, color y posiciones. He leído y acepto las <a href="#condiciones" data-legal="cond">condiciones de venta</a> y la <a href="privacidad.html" target="_blank">política de privacidad</a>. Usaréis mis datos solo para gestionar este pedido y escribirme por WhatsApp sobre él.</span></label></div>'+
+    '</div><div class="os3"><div class="cstep first"><i>3</i>Revisa y envía</div>'+(os===3?osReview()+nfFitHtml()+nfLoyaltyCheckout():'')+'<label class="check"><input type="checkbox" data-o="ok"'+(ORD.ok?' checked':'')+'><span>He revisado talla, color y posiciones. He leído y acepto las <a href="#condiciones" data-legal="cond">condiciones de venta</a> y la <a href="privacidad.html" target="_blank">política de privacidad</a>. Usaréis mis datos solo para gestionar este pedido y escribirme por WhatsApp sobre él.</span></label></div>'+
     '<div class="os-all">'+osSavings(T)+(T.packDesc||T.qd?'':qdHtml(T))+cpHtml(T)+'<div class="tot"><span>'+(T.totalMax?'Total aproximado':'Total')+'</span><span>'+eur(T.total)+(T.totalMax?' – '+eur(T.totalMax):'')+'</span></div>'+(T.totalMax?'<div class="note">Depende del modelo de prenda; te confirmamos el precio exacto.</div>':'')+'<div class="note">'+(T.ship?'Incluye envío '+eur(T.ship)+'. ':ORD.deliv==='ship'?'Envío gratis. ':'')+''+(cart.some(function(i){return i.kind==='custom'})?'No pagas nada ahora: primero te mandamos la prueba del diseño.':((S.pay&&(S.pay.bizum||S.pay.iban))?'Al enviarlo te decimos cómo pagar (Bizum o transferencia).':'No pagas nada ahora: te escribimos para confirmar.'))+'</div>'+
     (ORD.err?'<div class="err os-err" role="alert" tabindex="-1">'+esc(ORD.err)+'</div>':'')+'</div></div><div class="os-bar">'+(os>1?'<button type="button" class="btn alt wz-back" data-osgo="'+(os-1)+'" aria-label="Paso anterior">‹</button>':'')+(os<3?'<button type="button" class="btn block" data-osgo="'+(os+1)+'">'+(os===1?'Siguiente: entrega':'Revisar el pedido')+' ›</button>':'<button class="btn block" data-send'+(ORD.busy?' disabled':'')+'>'+(ORD.busy?'Enviando…':'Enviar pedido')+'</button>')+'</div></div>'}
 function payHtml(c,total,custom){var P=S.pay||{},w=[];if(custom)return '<p class="note" style="font-size:17px;max-width:40ch;margin:6px auto 20px">Ahora preparamos la <b>prueba de tu diseño</b> y te la mandamos por WhatsApp. Cuando te guste, pagas'+((P.bizum||P.iban)?' por '+[P.bizum?'Bizum':'',P.iban?'transferencia':''].filter(Boolean).join(' o '):'')+' y nos ponemos con ello. Guarda este código.</p>';if(P.bizum)w.push('<div class="pay-w"><b>📲 Bizum</b><span>'+esc(P.bizum)+'</span></div>');if(P.iban)w.push('<div class="pay-w"><b>🏦 Transferencia</b><span>'+esc(P.iban)+(P.holder?'<br><small>'+esc(P.holder)+'</small>':'')+'</span></div>');
@@ -2569,6 +2648,7 @@ function send(){if(ORD.busy)return;ORD.err='';var ph=ORD.phone.replace(/[^\d+]/g
     if(EF.url&&EF.owner&&cart.some(function(i){return (i.hadFile&&!i.photo)||(i.parts||[]).some(function(p){return p.hadFile&&!p.photo})}))throw new Error('WP_PHOTO_UPLOAD');
     var PK_ENV=packEnCesta();var data={client:{name:ORD.name.trim().slice(0,80),phone:ph.slice(0,20),email:ORD.email.slice(0,80)},delivery:{mode:ORD.deliv,address:ORD.addr.trim().slice(0,300)},notes:((cart.some(function(i){return i.retouch})?'🛠️ RETOCAR FOTO (incluido): enviar prueba antes de estampar. ':'')+ORD.notes).slice(0,400),
       items:cart.map(function(i){return {art:i.kind==='art'?{garment:i.art.garment,zone:i.art.zone,widthMm:i.art.widthMm,baseCents:i.art.baseCents,spot:i.art.spot}:undefined,pack:i.pack||'',packPct:i.pack&&PK_ENV.ids[i.pack]?PK_ENV.por[i.pack]:0,retouch:!!i.retouch,photoPpp:wpItemPpp(i),offer:i.offer&&crOn()?i.offer.token:'',kind:i.kind,galleryId:i.gid||'',designId:i.designId||'',title:String(i.title).slice(0,80),gar:i.gar,model:(i.model||'').slice(0,60),vr:i.vr||null,modelId:i.modelId||'',color:i.color,size:i.size,qty:i.qty,unit:i.unit,idea:(i.idea||'').slice(0,600),places:(i.places||[]),text:(i.text||'').slice(0,60),photo:i.photo||'',layout:i.layout||'',chest:(i.chest||'').slice(0,20),chestFont:i.chestFont||'',chestPos:i.chestPos||'',chestArc:+i.chestArc||0,mainPlace:i.mainPlace||'',textPos:i.textPos||'',textArc:+i.textArc||0,free:frOut(i.free),placement:wpPlacementForSend(i),font:i.font||'',tcol:i.tcol||'',parts:(i.parts||[]).map(function(p){return {place:p.place,idea:(p.idea||'').slice(0,600),text:(p.text||'').slice(0,60),textPos:p.textPos||'',textArc:+p.textArc||0,free:frOut(p.free),font:p.font||'',tcol:p.tcol||'',photo:p.photo||''}}),alts:(i.alts||[]).map(function(a){return {place:a.place,gid:a.gid||'',designId:a.designId||'',title:String(a.title||'').slice(0,80)}})}}),subtotal:T.sub,ship:T.ship,packDiscount:T.packDesc||0,packPct:T.packPct||0,qtyDiscount:T.qd||0,qtyPct:T.qdPct||0,lookPack:!!T.qdLook,discount:T.disc||0,coupon:T.coupon||'',total:T.total,totalMax:T.totalMax||0,imageRights:aportes.length||galeria.length?{version:'2026-11-29',confirmedAt:new Date().toISOString(),uploads:!!aportes.length,catalog:!!galeria.length}:undefined};
+    if(ORD.fidelidad&&nfLoyaltyCheckout())data.fidelidad={solicitar:true};
     try{if(JSON.stringify(data).length>20000){data.items.forEach(function(it){delete it.placement});data.placementDropped=1}}catch(e){}
     if(!EF.url||!EF.owner)return Promise.resolve();
     return fetch(EF.url+'/rest/v1/ef_web_orders',{method:'POST',headers:{apikey:EF.key,Authorization:'Bearer '+EF.key,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({owner:EF.owner,code:c,channel:'web',data:data})}).then(function(r){if(r.ok)return;if(!cart.some(function(i){return i.kind==='art'}))throw r.status;return r.json().catch(function(){return {}}).then(function(j){var e=new Error(j.message||'');e.obra=!!j.message;throw e})});
@@ -2722,8 +2802,8 @@ function crNetUrl(net,h,link){if(net==='otra')return String(link||'').length<=20
 /* sin los costes puestos y la casilla marcada en el Prompter no se enseña ninguna cifra de canje */
 function crFigures(){var p=crCfg().prizes||{};return !!crCfg().showPrizes&&Object.keys(p).some(function(k){return +p[k]>0})}
 function crSess(){try{var s=JSON.parse(localStorage.getItem(CRK)||'null');return s&&s.at&&s.uid?s:null}catch(e){return null}}
-function crStore(j){var old=crSess()||{},u=j.user||{};var s={at:j.access_token,rt:j.refresh_token||old.rt,exp:Date.now()+(j.expires_in||3600)*1000-60000,uid:u.id||old.uid,email:u.email||old.email||''};localStorage.setItem(CRK,JSON.stringify(s));nfAccountPaint();return s}
-function crForget(){try{localStorage.removeItem(CRK)}catch(e){}NF_OFFER_ACCOUNT=null;nfAccountPaint();CR.me=null;CR.subs=[];CR.pts=[];CR.loaded=false;var a=$('#nfArtPanel');if(a)a.replaceChildren()}
+function crStore(j){var old=crSess()||{},u=j.user||{};var s={at:j.access_token,rt:j.refresh_token||old.rt,exp:Date.now()+(j.expires_in||3600)*1000-60000,uid:u.id||old.uid,email:u.email||old.email||''};localStorage.setItem(CRK,JSON.stringify(s));nfAccountPaint();nfLoyaltyLoad(false);return s}
+function crForget(){try{localStorage.removeItem(CRK)}catch(e){}NF_OFFER_ACCOUNT=null;nfAccountPaint();CR.me=null;CR.subs=[];CR.pts=[];CR.loaded=false;NF_LOYALTY={owner:'',phase:'',data:null,phone:'',message:'',link:''};ORD.fidelidad=false;var a=$('#nfArtPanel');if(a)a.replaceChildren()}
 function crB64(buf){return btoa(String.fromCharCode.apply(null,new Uint8Array(buf))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
 function crInApp(){return /Instagram|FBAN|FBAV|FB_IAB|Line\/|; wv\)/.test(navigator.userAgent||'')}
 function crSignIn(forArtwork){
@@ -2850,7 +2930,7 @@ function crSave(){if(CR.busy)return;var f=CR.f,age=CR.me?CR.me.age_band:f.age;
   crRpc('ef_creator_save',{p_network:f.net,p_handle:f.handle,p_link:f.net==='otra'?f.link.trim():'',p_phone:f.phone,p_age:age,p_guardian_name:f.gn,p_guardian_contact:f.gc,p_accept_rules:!!f.r,p_accept_privacy:!!f.p}).then(function(){CR.busy=false;CR.msg='';if(CR.view==='edit')CR.view=true;return crLoad(true)},function(e){CR.busy=false;CR.msg=e.message;crPaintAll()})}
 
 /* ── «Mis puntos» ── */
-function crShow(){if(!crReady())return;CR.view=true;CR.msg='';var sh=$('#sheet');sh.innerHTML=crMineHtml();openDlg();sh.scrollTop=0;crLoad(true)}
+function crShow(){if(!crReady())return;CR.view=true;CR.msg='';var sh=$('#sheet');sh.innerHTML=crMineHtml();openDlg();sh.scrollTop=0;crLoad(true);nfLoyaltyLoad(false)}
 function crDate(t){try{return new Date(t).toLocaleDateString('es-ES',{day:'numeric',month:'short',year:'numeric'})}catch(e){return ''}}
 var CRST={pending:'En revisión',approved:'Aprobado, pendiente de publicar',rejected:'No aceptado',published:'En la galería',withdrawn:'Retirado'},CRKD={sale:'Venta',redeem:'Premio canjeado',adjust:'Ajuste',reversal:'Devolución',expiry:'Puntos caducados'};
 function crPrizes(bal){var show=crFigures(),P=show?crCfg().prizes||{}:{},ks=Object.keys(P).filter(function(k){return GAR[k]&&+P[k]>0}).sort(function(a,b){return P[a]-P[b]}),e=show?crNum('eurPer100',8):0,h='';
@@ -2859,7 +2939,7 @@ function crPrizes(bal){var show=crFigures(),P=show?crCfg().prizes||{}:{},ks=Obje
   if(!show)h+='<p class="note">Con tus puntos puedes llegar a conseguir prendas gratis o descuentos. Pronto diremos cuántos hacen falta para cada premio.</p>';
   var wa=waLink('Hola 👋 Soy @'+(CR.me?CR.me.handle:'')+'. Tengo '+bal+' puntos de artista y quiero canjearlos.');
   if(wa&&bal>0&&!(CR.me&&CR.me.blocked))h+='<a class="btn wa block" target="_blank" rel="noopener" href="'+esc(wa)+'">Pedir mi premio por WhatsApp</a>';return h}
-function crMineHtml(){var s=crSess(),top='<button class="x" data-close aria-label="Cerrar">×</button><div class="cart cr-mine" style="max-width:640px;margin:0 auto"><h2>Mi cuenta</h2>'+nfLoyaltySummary(),foot='<p class="note"><a href="#normas-creadores" data-legal="creadores">Normas de creadores</a> · <a href="privacidad.html#creadores" target="_blank">Privacidad</a></p></div>';
+function crMineHtml(){var s=crSess(),top='<button class="x" data-close aria-label="Cerrar">×</button><div class="cart cr-mine" style="max-width:640px;margin:0 auto"><h2>Mi cuenta</h2>'+nfLoyaltySummary(true),foot='<p class="note"><a href="#normas-creadores" data-legal="creadores">Normas de creadores</a> · <a href="privacidad.html#creadores" target="_blank">Privacidad</a></p></div>';
   if(!s)return top+(crWa()&&crOn()?crWaIntro()+'<p>Entra con Google para continuar (tarda un minuto).</p>':'<p>Entra para ver tus puntos y tus diseños.</p>')+crLoginHtml()+foot;
   var out='<p class="note">Has entrado como '+esc(s.email)+' · <button type="button" class="rm" data-crlogout>Salir</button></p>';
   if(CR.err)return top+out+'<p class="err">'+esc(CR.err)+'</p><button type="button" class="btn alt" data-crretry>Reintentar</button>'+foot;
@@ -3141,7 +3221,7 @@ load().then(function(){S.gars=(S.gars||[]).filter(function(g){return GAR[g]});if
 
   /* ===== Anotador privado: solo el dueño. Se ve únicamente en un dispositivo donde ha iniciado sesión en el Prompter de esta misma dirección; el público no ve nada, tampoco con #admin. Misma interfaz que el del Prompter. ===== */
   (function(){
-    var KEY='ef.adm',NK='ef.adm.an',VER='10.37',st=null,AN={notes:[],del:{},pos:null,hidden:false,mini:false,ign:{},noted:{},open:{new:true,wait:false,chk:true,done:false}},RAD={errors:[]},U={tab:'notes',f:'all',type:'bug',src:'web',edit:null,redo:null,send:'all',sync:'',ok:0,busy:false,login:false,err:'',open:false},tm=0,DRAG=null,ST=false;
+    var KEY='ef.adm',NK='ef.adm.an',VER='10.38',st=null,AN={notes:[],del:{},pos:null,hidden:false,mini:false,ign:{},noted:{},open:{new:true,wait:false,chk:true,done:false}},RAD={errors:[]},U={tab:'notes',f:'all',type:'bug',src:'web',edit:null,redo:null,send:'all',sync:'',ok:0,busy:false,login:false,err:'',open:false},tm=0,DRAG=null,ST=false;
     try{st=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
     try{var a0=JSON.parse(localStorage.getItem(NK)||'null');if(a0&&Array.isArray(a0.notes))AN=Object.assign(AN,a0)}catch(e){}
     if(!EF.url||!EF.key||!EF.owner)return;
