@@ -868,6 +868,8 @@ html:not([data-theme=dark]) main > section:not(.hero){background-image:radial-gr
 html:not([data-theme=dark]) :is(.stage,.panel,.card,.rv,.faq details,.wp11-prendas li,.nf-art-steps li,.nf-art-work,.pk-disenos button){background-color:var(--card);background-image:linear-gradient(145deg,#b8a5ed28,transparent 60%)}
 html:not([data-theme=dark]) :is(input.t,textarea.t,select.t,.model,.opt){background:var(--nf-field)}
 html:not([data-theme=dark]) :is(.wz-gar,.wz-home) button,html .vseg.wz-thumbs button{background:var(--nf-well);color:var(--ink)}
+/* El creador es oscuro también en modo de día: sobre el fondo claro de las miniaturas, letra oscura */
+html:not([data-theme=dark]) #personaliza .vseg.wz-thumbs button[aria-pressed="false"]{color:#15182B}
 html .vseg.wz-thumbs button[aria-pressed="true"],html[data-theme=dark] .vseg.wz-thumbs button[aria-pressed="true"]{background:color-mix(in srgb,var(--brand) 17%,var(--card));color:var(--ink)}
 html:not([data-theme=dark]) :is(.wz-bar,.os-bar,#tabbar,#sheet .prod .acts){background:var(--card);background-image:linear-gradient(105deg,#ad94e526,transparent 80%)}
 html:not([data-theme=dark]) :is(.promo button,header.top nav a.on){background:#eee8ff;color:#20143d}
@@ -938,6 +940,7 @@ header.top nav .nf-nav-artist{white-space:nowrap;order:6}
 #nfWelcomeDlg::backdrop{background:#12092068}
 .nf-welcome-panel{padding:clamp(16px,5vw,28px)}.nf-welcome-panel h2{color:inherit;font-size:clamp(20px,5.5vw,29px);margin:0 40px 14px 0}
 .nf-welcome-close{position:absolute;top:8px;right:8px;min-width:40px;min-height:40px}
+#nfWelcomeDlg .chip{background:#efe6ff;color:#1d1533;box-shadow:none}#nfWelcomeDlg .note{color:#cdbfee}
 .nf-welcome-offer{background:#392261;border:1px solid #9879cf70;border-radius:14px;padding:13px}.nf-welcome-offer strong{color:#eaff72}.nf-welcome-panel p{margin:10px 0}.nf-welcome-panel a{color:#e8bbff}
 @media(max-width:760px){.nf-welcome-launch{grid-column:1/-1}}
 .nf-art-steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:10px;padding:0;list-style:none;margin:16px 0}
@@ -964,9 +967,9 @@ header.top nav .nf-nav-artist{white-space:nowrap;order:6}
   <nav aria-label="Secciones"><a href="#disenos" data-sec="disenos">Diseños</a><a href="#personaliza" data-sec="personaliza">Tu look</a><i class="nsep" aria-hidden="true"></i><a href="#como" data-sec="como">Cómo funciona</a><a href="#opiniones" data-sec="opiniones">Opiniones</a><a href="#dudas" data-sec="dudas">Dudas</a></nav><i class="nsep hsep" aria-hidden="true"></i>
   <div class="nf-mobile-nav" role="navigation" aria-label="Accesos rápidos. Desliza para ver más.">
     <a href="#personaliza" data-sec="personaliza">Crear</a>
-    <button type="button" data-nf-account>Iniciar sesión con Google</button>
-    <a href="#disenos" data-sec="disenos">Diseños</a>
     <a href="#pack" data-mobile-pack hidden>Pack completo con −30%</a>
+    <a href="#disenos" data-sec="disenos">Diseños</a>
+    <button type="button" data-nf-account aria-label="Iniciar sesión con Google">Entrar</button>
     <button type="button" popovertarget="nfMobileMore">Más <span aria-hidden="true">⌄</span></button>
     <a href="#gana-puntos" data-sec="gana-puntos" data-mobile-points hidden>⭐ Gana puntos</a>
     <a href="#tus-disenos-propios">✦ Arte propio</a>
@@ -1146,7 +1149,7 @@ function maxOf(){return 0}
 function modelsOf(g){return (S.models||[]).filter(function(m){return m.gar===g&&+m.price>0}).sort(function(a,b){return a.price-b.price})}
 function modelOf(g,id){var L=modelsOf(g);return L.find(function(m){return m.id===id})||L[0]||null}
 function modelPick(g,cur,attr){var L=modelsOf(g);if(L.length<1)return '';return '<div class="lbl">Marca <small>el precio depende de la marca</small></div><div class="models">'+L.map(function(m){var on=(cur||L[0].id)===m.id;return '<button type="button" class="model" '+attr+'="'+esc(m.id)+'" aria-pressed="'+on+'"><span><b>'+esc(m.brand)+'</b> '+esc(m.model||'')+(m.desc?'<small>'+esc(m.desc)+'</small>':'')+'</span><em>'+eur(m.price)+'</em></button>'}).join('')+'</div>'}
-function rangeTxt(g,item,q){q=q||1;var a=priceOf(g,item),b=maxOf(g,item);return b?eur(a*q)+' – '+eur(b*q):eur(a*q)}
+
 function priceOf(g,item,mid){var md=modelsOf(g);if(md.length){var m=mid?modelOf(g,mid):md[0];return +m.price}var p=item&&item.price&&item.price[g];return +(p!=null&&p!==''?p:(S.prices[g]!=null?S.prices[g]:19.9))}
 function garsOf(item){return (item&&item.gars&&item.gars.length?item.gars:S.gars).filter(function(g){return GAR[g]})}
 function lum(h){h=h.replace('#','');var r=parseInt(h.substr(0,2),16),g=parseInt(h.substr(2,2),16),b=parseInt(h.substr(4,2),16);return .2126*r+.7152*g+.0722*b}
@@ -1477,6 +1480,7 @@ function nfLoyaltyBody(interactive){
     if(interactive)html+='<p class="note">WhatsApp vinculado '+esc(d.whatsapp)+'. <button type="button" class="chip" data-nf-fid-refresh>Actualizar</button></p>';
     return html;
   }
+  if(!waBotNumber())return html+'<p class="note">Muy pronto: estamos preparando estas recompensas.</p>';
   html+='<article><b>Cada 5 pedidos confirmados</b><p>15 % de lo pagado por los artículos como saldo.</p></article>'+
     '<article><b>Por cada 100 € gastados</b><p>20 % de descuento en la siguiente compra.</p></article>';
   if(!interactive)return html+'<p class="note">Consulta esta función desde Mis puntos.</p>';
@@ -1527,12 +1531,12 @@ document.addEventListener('submit',function(e){
   var form=e.target,view=NF_LOYALTY,raw=form.elements.phone.value.trim(),digits=raw.replace(/[\s()+-]/g,'');
   if(/^\d{9}$/.test(digits))digits='34'+digits;
   if(!/^[1-9]\d{8,14}$/.test(digits)){view.message='Introduce un móvil con prefijo internacional.';nfLoyaltyPaint();return}
-  if(!waLink('')){view.message='El WhatsApp de la tienda todavía no está disponible.';nfLoyaltyPaint();return}
+  if(!waBotNumber()){view.message='La vinculación todavía no está disponible.';nfLoyaltyPaint();return}
   view.phone=raw;view.message='';form.querySelector('button').disabled=true;
   crRpc('ef_fidelidad_whatsapp_iniciar',{p_tienda:EF.owner,p_numero:digits}).then(function(code){
     if(NF_LOYALTY!==view)return;
     if(!/^[a-f0-9]{32}$/.test(code))throw Error('No se pudo preparar el código.');
-    view.link=waLink('VINCULAR '+code);nfLoyaltyPaint();
+    view.link=waLink('VINCULAR '+code,waBotNumber());nfLoyaltyPaint();
   }).catch(function(err){if(NF_LOYALTY===view){view.message=err.message;nfLoyaltyPaint()}});
 });
 function nfSuperCard(){
@@ -1547,7 +1551,7 @@ function nfLoyaltyCheckout(){
   return '<label class="check"><input type="checkbox" data-o="fidelidad"'+(ORD.fidelidad?' checked':'')+'><span>Usar mis recompensas con los códigos de este pedido. El taller confirmará el total antes del cobro.</span></label>';
 }
 function nfAccountPaint(){
-  $$('[data-nf-account]').forEach(function(b){var label=crSess()?'Mis puntos':'Iniciar sesión con Google';if(b.textContent!==label)b.textContent=label});
+  $$('[data-nf-account]').forEach(function(b){var corto=!!b.closest('.nf-mobile-nav'),largo=crSess()?'Mis puntos':'Iniciar sesión con Google',label=corto&&!crSess()?'Entrar':largo;if(corto)b.setAttribute('aria-label',largo);if(b.textContent!==label)b.textContent=label});
 }
 document.addEventListener('click',function(e){
   var b=e.target.closest('[data-nf-account]');
@@ -1576,10 +1580,10 @@ function openWelcome(){
   dlg.innerHTML='<div class="nf-welcome-panel"><button type="button" class="chip nf-welcome-close" data-nf-welcome-close autofocus aria-label="Cerrar bienvenida">×</button><h2 id="nfWelcomeTitle">Bienvenido a NEW FILE</h2>'+
     '<div class="nf-welcome-offer"><strong>−'+W.pctG+' % en tu primera compra de prendas</strong><p>Una vez por persona'+(extrasS().length&&W.pctE>0?' · Hasta −'+W.pctE+' % en extras personalizables':'')+'.</p><div><b>'+esc(W.code)+'</b> <button type="button" class="chip" data-promocopy>Copiar código</button></div></div>'+
     (crOn()?'<p><b>⭐ Gana puntos</b> si otras personas compran tu diseño aprobado. Canjéalos por descuentos en la tienda. <a href="#gana-puntos">Ver cómo funciona</a></p>':'')+
-    '<p><b>✦ Arte propio</b> es para artistas que crean a mano. Si acordamos publicar tu obra, cobras en euros por las ventas confirmadas. <a href="#tus-disenos-propios">Ver colaboración</a></p>'+nfLoyaltySummary()+'</div>';
+    '<p><b>✦ Arte propio</b> es para artistas que crean a mano. Si acordamos publicar tu obra, cobras en euros por las ventas confirmadas. <a href="#tus-disenos-propios">Ver colaboración</a></p>'+(waBotNumber()?nfLoyaltySummary():'')+'</div>';
   dlg.showModal();
 }
-function picSrc(n){var fn='img/'+n+'.webp';return (window.WP_IMG||{})[fn]||fn}
+
 /* «Así queda puesto»: SOLO diseños publicados desde el Prompter; cambia de prenda y color cada 4 s */
 var PU={t:0,timer:0};
 var PU_SEMILLA=Math.floor(Math.random()*1e9);
@@ -1702,7 +1706,7 @@ function load(){
     if(r[0][0])S=Object.assign(S,r[0][0].data||{},{prices:Object.assign({},S.prices,(r[0][0].data||{}).prices),ship:Object.assign({},S.ship,(r[0][0].data||{}).ship)});
     if(/^\s*what[\s_-]*problem\s*$/i.test(S.name||''))S.name='NEW FILE';
     G=r[1].map(function(x){var d=x.data||{};d.id=x.id;return d});
-    var waPrivacy=new URLSearchParams(location.search).get('wa');if(waPrivacy==='privacidad'||waPrivacy==='borrar-datos')location.replace(waLink(waPrivacy==='borrar-datos'?'Quiero que borréis mis datos.':'Hola, tengo una consulta sobre mis datos.'));
+    var waPrivacy=new URLSearchParams(location.search).get('wa');if(waPrivacy==='privacidad'||waPrivacy==='borrar-datos'){var waDatos=waLink(waPrivacy==='borrar-datos'?'Quiero que borréis mis datos.':'Hola, tengo una consulta sobre mis datos.');if(waDatos)location.replace(waDatos)}
   }).catch(function(){G=demo();$('#demoBar').hidden=false;$('#demoBar').textContent='No se pudieron cargar los diseños ahora mismo. Prueba a recargar la página.'})}
 /* pintar */
 function applyBrand(){
@@ -1723,8 +1727,11 @@ function applyBrand(){
     welcomeS().on?[['¿Puedo usar el descuento de bienvenida más de una vez?','No. Es solo para tu primera compra: una vez por persona. Lo comprobamos con tu número de WhatsApp y tus datos antes de confirmar el pedido; cambiar de cuenta o de navegador no lo reactiva.']]:[]);
   $('#faq').innerHTML=F.map(function(f,i){return '<details'+(i?'':' open')+'><summary>'+esc(f[0])+'</summary><p>'+esc(f[1])+'</p></details>'}).join('');
 }
-function waBotNumber(){var n=String(S.whatsappBot||'').replace(/\D/g,'');if(n.length===9)n='34'+n;return /^[1-9]\d{8,14}$/.test(n)?n:'15551566454'}
-function waLink(t){return 'https://wa.me/'+waBotNumber()+(t?'?text='+encodeURIComponent(t):'')}
+function waNum(v){var n=String(v||'').replace(/\D/g,'');if(n.indexOf('00')===0)n=n.slice(2);if(n.length===9)n='34'+n;return /^[1-9]\d{8,14}$/.test(n)?n:''}
+/* Número propio del asistente (si lo hay) y, mientras no, el WhatsApp de la tienda: el de prueba de Meta solo contesta a su lista. */
+function waBotNumber(){return waNum(S.whatsappBot)}
+function waShopNumber(){return waBotNumber()||waNum(S.whatsapp)}
+function waLink(t,n){n=n||waShopNumber();return n?'https://wa.me/'+n+(t?'?text='+encodeURIComponent(t):''):''}
 /* empezar por la prenda: un toque y ya está en «Crear» con ella elegida */
 /* en el móvil la portada enseña la foto y un botón; las opciones de la foto se abren cuando se piden */
 document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('[data-herotoggle]');if(!t)return;var s=$('#heroStage'),on=!s.classList.contains('abierta');s.classList.toggle('abierta',on);t.setAttribute('aria-expanded',on);t.textContent=on?'Ocultar opciones':'🎨 Cambiar prenda y color de la foto'});
@@ -2271,12 +2278,12 @@ function renderProd(){varUse(P.gar,P.vr);sizeFix(P);var sc=$('#sheet').scrollTop
     (P.cb&&cbOn()?'':placesHtml(P)+altHtml(P))+
     '<div class="lbl">Talla <small><a href="#" data-guide>¿Qué talla soy?</a></small></div><div class="sizes">'+sizesFor(P.gar).map(function(s){return '<button data-ps="'+esc(s)+'" aria-pressed="'+(s===P.size)+'">'+esc(s)+'</button>'}).join('')+'</div><div id="guide"></div>'+
     '<div class="lbl">Cantidad</div><div class="qty"><button data-pq="-1" aria-label="Menos">−</button><b>'+P.qty+'</b><button data-pq="1" aria-label="Más">+</button></div>'+
-    '<div class="buybar"><div class="price">'+eur(pr*P.qty)+'</div>'+(modelOf(P.gar,P.model)?'<p class="note">'+esc(modelOf(P.gar,P.model).brand+' '+(modelOf(P.gar,P.model).model||''))+' · IVA incluido</p>':'<p class="note">IVA incluido</p>')+'<div class="acts"><button class="btn" data-add>Añadir a mi pedido</button>'+(waBotNumber()?'<a class="btn wa" target="_blank" rel="noopener" href="'+waLink('Hola 👋 Quiero «'+d.title+'» en '+GAR[P.gar].toLowerCase()+' '+c[0].toLowerCase()+', talla '+P.size+' ('+P.qty+' ud.)'+(P.cb&&cbOn()?' con el nombre «'+(P.cbText||'')+'» en el pecho y el diseño en la espalda':''))+'">Pedir por WhatsApp</a>':'')+'</div></div></div></div>'}
+    '<div class="buybar"><div class="price">'+eur(pr*P.qty)+'</div>'+(modelOf(P.gar,P.model)?'<p class="note">'+esc(modelOf(P.gar,P.model).brand+' '+(modelOf(P.gar,P.model).model||''))+' · IVA incluido</p>':'<p class="note">IVA incluido</p>')+'<div class="acts"><button class="btn" data-add>Añadir a mi pedido</button>'+(waShopNumber()?'<a class="btn wa" target="_blank" rel="noopener" href="'+waLink('Hola 👋 Quiero «'+d.title+'» en '+GAR[P.gar].toLowerCase()+' '+c[0].toLowerCase()+', talla '+P.size+' ('+P.qty+' ud.)'+(P.cb&&cbOn()?' con el nombre «'+(P.cbText||'')+'» en el pecho y el diseño en la espalda':''))+'">Pedir por WhatsApp</a>':'')+'</div></div></div></div>'}
 function guideHtml(){return '<table style="width:100%;font-size:14px;margin-top:10px;border-collapse:collapse">'+[['Talla','Ancho pecho','Largo']].concat([['S','49','70'],['M','52','72'],['L','55','74'],['XL','58','76'],['XXL','61','78']]).map(function(r,i){return '<tr>'+r.map(function(c){return (i?'<td':'<th')+' style="padding:6px;border-bottom:1px solid var(--line);text-align:left">'+c+(i&&c!==r[0]?' cm':'')+(i?'</td>':'</th>')}).join('')+'</tr>'}).join('')+'</table><p class="note">Mide una camiseta tuya que te guste, en plano, de axila a axila. Medidas orientativas.</p>'}
 /* personalizada: si no hay foto, el texto escrito se ve en la prenda */
 function textArt(t,hex){return wpRaster(t,hex,'block',0)}
 function placeArt(hex){var ink=lum(hex)>150?'#15182B':'#FFFFFF';return 'data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect x="6" y="6" width="188" height="188" rx="22" fill="none" stroke="'+ink+'" stroke-opacity=".55" stroke-width="4" stroke-dasharray="12 9"/><path d="M78 112l40-40 12 12-40 40H78z M112 78l12 12" fill="none" stroke="'+ink+'" stroke-opacity=".75" stroke-width="6" stroke-linejoin="round"/><text x="100" y="160" text-anchor="middle" font-family="Arial,sans-serif" font-weight="700" font-size="17" fill="'+ink+'" fill-opacity=".8">TU DISEÑO AQUÍ</text></svg>')}
-function custArt(hex){var t=$('#ctext')&&$('#ctext').value.trim(),i=$('#idea')&&$('#idea').value.trim();return ui.cust.photoUrl||(t&&i?comboArt(t,hex):(t?textArt(t,hex):(i?placeArt(hex):'')))}
+
 function comboArt(t,hex){var ink=lum(hex)>150?'#15182B':'#FFFFFF',fs=t.length>14?20:26;return 'data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 250"><rect x="26" y="6" width="148" height="148" rx="20" fill="none" stroke="'+ink+'" stroke-opacity=".55" stroke-width="4" stroke-dasharray="11 8"/><path d="M84 98l32-32 10 10-32 32H84z" fill="none" stroke="'+ink+'" stroke-opacity=".75" stroke-width="5" stroke-linejoin="round"/><text x="100" y="138" text-anchor="middle" font-family="Arial,sans-serif" font-weight="700" font-size="13" fill="'+ink+'" fill-opacity=".8">TU DIBUJO</text><text x="100" y="'+(190+fs/3)+'" text-anchor="middle" '+tfa()+' font-size="'+fs+'" fill="'+inkT(hex)+'">'+esc(t.toUpperCase().slice(0,22))+'</text></svg>')}
 function custPrev(){var c=ui.cust,C=colorsOf(c.gar),cc=C[c.color]||C[0],v=$('#customPrev');if(v)v.innerHTML=custPrevHtml(c,cc);var t=$('#tposBox .wp-text-controls');if(t)t.outerHTML=wpMoveTextControls();wpTouch();wzPrice();wzTextBox();var fb=document.querySelector('#customFree .wp-freebar'),act=document.activeElement;if(!act||!act.dataset||!act.dataset.wpsize){var box=$('#customFree');if(box&&(!fb||!box.contains(act)))wpFreeRender(c,vwOf(c.gar,c.view))}}
 function wpFreeRender(c,v){var box=$('#customFree');if(!box)return;var open=box.querySelector('.wp-exact');open=open&&open.open;var q=wzQualHtml(c),qb=$('#wzQual');if(qb)qb.innerHTML=q;box.innerHTML=freeBar(c,v)+q+'<p class="note">'+(c.photoUrl?'':'El texto que pongas sale aquí tal cual; el dibujo que describas lo preparamos nosotros. ')+'Te mandamos la prueba antes de hacerlo.</p>';var d=box.querySelector('.wp-exact');if(d&&open)d.open=true}
@@ -2643,7 +2650,7 @@ function renderCart(){var os=osStep(),T=totals(),pickup=S.ship.pickup!==false;$(
     (ORD.deliv==='ship'?'<label class="f">Dirección completa<textarea class="t" data-o="addr" rows="2" autocomplete="street-address" placeholder="Calle, número, piso, código postal y ciudad">'+esc(ORD.addr)+'</textarea></label>':'')+
     '<label class="f">¿Algo más? (opcional)<input class="t" data-o="notes" value="'+esc(ORD.notes)+'" placeholder="Ej.: lo necesito antes del sábado"></label>'+
     '</div><div class="os3"><div class="cstep first"><i>3</i>Revisa y envía</div>'+(os===3?osReview()+nfFitHtml()+nfLoyaltyCheckout()+nfSuperCheckout():'')+'<label class="check"><input type="checkbox" data-o="ok"'+(ORD.ok?' checked':'')+'><span>He revisado talla, color y posiciones. He leído y acepto las <a href="#condiciones" data-legal="cond">condiciones de venta</a> y la <a href="privacidad.html" target="_blank">política de privacidad</a>. Usaréis mis datos solo para gestionar este pedido y escribirme por WhatsApp sobre él.</span></label></div>'+
-    '<div class="os-all">'+osSavings(T)+(T.packDesc||T.qd?'':qdHtml(T))+cpHtml(T)+'<div class="tot"><span>'+(T.totalMax?'Total aproximado':'Total')+'</span><span>'+eur(T.total)+(T.totalMax?' – '+eur(T.totalMax):'')+'</span></div>'+(T.totalMax?'<div class="note">Depende del modelo de prenda; te confirmamos el precio exacto.</div>':'')+'<div class="note">'+(T.ship?'Incluye envío '+eur(T.ship)+'. ':ORD.deliv==='ship'?'Envío gratis. ':'')+''+(cart.some(function(i){return i.kind==='custom'})?'No pagas nada ahora: primero te mandamos la prueba del diseño.':((S.pay&&(S.pay.bizum||S.pay.iban))?'Al enviarlo te decimos cómo pagar (Bizum o transferencia).':'No pagas nada ahora: te escribimos para confirmar.'))+'</div>'+
+    '<div class="os-all">'+osSavings(T)+(os===3||T.packDesc||T.qd?'':qdHtml(T))+cpHtml(T)+'<div class="tot"><span>'+(T.totalMax?'Total aproximado':'Total')+'</span><span>'+eur(T.total)+(T.totalMax?' – '+eur(T.totalMax):'')+'</span></div>'+(T.totalMax?'<div class="note">Depende del modelo de prenda; te confirmamos el precio exacto.</div>':'')+'<div class="note">'+(T.ship?'Incluye envío '+eur(T.ship)+'. ':ORD.deliv==='ship'?'Envío gratis. ':'')+''+(cart.some(function(i){return i.kind==='custom'})?'No pagas nada ahora: primero te mandamos la prueba del diseño.':((S.pay&&(S.pay.bizum||S.pay.iban))?'Al enviarlo te decimos cómo pagar (Bizum o transferencia).':'No pagas nada ahora: te escribimos para confirmar.'))+'</div>'+
     (ORD.err?'<div class="err os-err" role="alert" tabindex="-1">'+esc(ORD.err)+'</div>':'')+'</div></div><div class="os-bar">'+(os>1?'<button type="button" class="btn alt wz-back" data-osgo="'+(os-1)+'" aria-label="Paso anterior">‹</button>':'')+(os<3?'<button type="button" class="btn block" data-osgo="'+(os+1)+'">'+(os===1?'Siguiente: entrega':'Revisar el pedido')+' ›</button>':'<button class="btn block" data-send'+(ORD.busy?' disabled':'')+'>'+(ORD.busy?'Enviando…':'Enviar pedido')+'</button>')+'</div></div>'}
 function payHtml(c,total,custom){var P=S.pay||{},w=[];if(custom)return '<p class="note" style="font-size:17px;max-width:40ch;margin:6px auto 20px">Ahora preparamos la <b>prueba de tu diseño</b> y te la mandamos por WhatsApp. Cuando te guste, pagas'+((P.bizum||P.iban)?' por '+[P.bizum?'Bizum':'',P.iban?'transferencia':''].filter(Boolean).join(' o '):'')+' y nos ponemos con ello. Guarda este código.</p>';if(P.bizum)w.push('<div class="pay-w"><b>📲 Bizum</b><span>'+esc(P.bizum)+'</span></div>');if(P.iban)w.push('<div class="pay-w"><b>🏦 Transferencia</b><span>'+esc(P.iban)+(P.holder?'<br><small>'+esc(P.holder)+'</small>':'')+'</span></div>');
   if(!w.length)return '<p class="note" style="font-size:17px;max-width:36ch;margin:6px auto 20px">Te escribimos por WhatsApp para confirmarlo y decirte cómo pagar. Guarda este código.</p>';
@@ -2725,7 +2732,7 @@ file.addEventListener('change',function(){takeFile(file.files[0])});
 ['dragenter','dragover'].forEach(function(n){drop.addEventListener(n,function(e){e.preventDefault();drop.classList.add('on')})});['dragleave','drop'].forEach(function(n){drop.addEventListener(n,function(e){e.preventDefault();drop.classList.remove('on')})});
 drop.addEventListener('drop',function(e){takeFile(e.dataTransfer.files[0])});
 /* textos legales (se rellenan con tus datos del Prompter) */
-function legalHtml(k){var L=S.legal||{},n=esc(S.name||'la tienda'),who=L.holder?esc(L.holder):'[nombre del titular]',nif=L.nif?esc(L.nif):'[NIF]',addr=L.address?esc(L.address):'[dirección]',mail=L.email||S.email||'',wa=waBotNumber(),sh=S.ship||{},P=S.pay||{};
+function legalHtml(k){var L=S.legal||{},n=esc(S.name||'la tienda'),who=L.holder?esc(L.holder):'[nombre del titular]',nif=L.nif?esc(L.nif):'[NIF]',addr=L.address?esc(L.address):'[dirección]',mail=L.email||S.email||'',wa=waShopNumber(),sh=S.ship||{},P=S.pay||{};
   var contact=(mail?'email <a href="mailto:'+esc(mail)+'">'+esc(mail)+'</a>':'')+(mail&&wa?' o ':'')+(wa?'WhatsApp <a href="https://wa.me/'+wa+'">+'+wa+'</a>':'');
   if(k==='creadores')return crRulesHtml(n);
   if(k==='aviso')return '<h2>Aviso legal</h2><p>En cumplimiento de la Ley 34/2002 de Servicios de la Sociedad de la Información (LSSI), te informamos de que esta web, <b>'+n+'</b>, pertenece a:</p><ul><li><b>Titular:</b> '+who+'</li><li><b>NIF:</b> '+nif+'</li><li><b>Domicilio:</b> '+addr+'</li><li><b>Contacto:</b> '+(contact||'[email o WhatsApp]')+'</li><li><b>Actividad:</b> diseño y venta de camisetas y sudaderas personalizadas.</li></ul>'+
@@ -3234,7 +3241,7 @@ load().then(function(){S.gars=(S.gars||[]).filter(function(g){return GAR[g]});if
 
   /* ===== Anotador privado: solo el dueño. Se ve únicamente en un dispositivo donde ha iniciado sesión en el Prompter de esta misma dirección; el público no ve nada, tampoco con #admin. Misma interfaz que el del Prompter. ===== */
   (function(){
-    var KEY='ef.adm',NK='ef.adm.an',VER='10.39',st=null,AN={notes:[],del:{},pos:null,hidden:false,mini:false,ign:{},noted:{},open:{new:true,wait:false,chk:true,done:false}},RAD={errors:[]},U={tab:'notes',f:'all',type:'bug',src:'web',edit:null,redo:null,send:'all',sync:'',ok:0,busy:false,login:false,err:'',open:false},tm=0,DRAG=null,ST=false;
+    var KEY='ef.adm',NK='ef.adm.an',VER='10.40',st=null,AN={notes:[],del:{},pos:null,hidden:false,mini:false,ign:{},noted:{},open:{new:true,wait:false,chk:true,done:false}},RAD={errors:[]},U={tab:'notes',f:'all',type:'bug',src:'web',edit:null,redo:null,send:'all',sync:'',ok:0,busy:false,login:false,err:'',open:false},tm=0,DRAG=null,ST=false;
     try{st=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
     try{var a0=JSON.parse(localStorage.getItem(NK)||'null');if(a0&&Array.isArray(a0.notes))AN=Object.assign(AN,a0)}catch(e){}
     if(!EF.url||!EF.key||!EF.owner)return;
@@ -3293,7 +3300,7 @@ load().then(function(){S.gars=(S.gars||[]).filter(function(g){return GAR[g]});if
     function scan(){var F=[];function add(l,id,txt,how){if(!AN.ign[id]&&!isNoted(id))F.push({lvl:l,id:id,txt:txt,how:how})}
       RAD.errors.forEach(function(e){add('bad','err:'+e.k,e.kind+': '+e.msg+(e.n>1?' (×'+e.n+')':'')+(e.where?' ['+e.where+']':'')+(e.view?' · en '+e.view:''),'Mándalo a Claude con «Copiar para Claude»')});
       try{
-        if(!waBotNumber())add('amb','cfg:wa','No hay número de WhatsApp: no sale el botón «Pedir por WhatsApp»','Ponlo en el Prompter › Página web › Datos de la web');
+        if(!waShopNumber())add('amb','cfg:wa','No hay número de WhatsApp: no sale el botón «Pedir por WhatsApp»','Ponlo en el Prompter › Página web › Datos de la web');
         if(!G.length)add('amb','cfg:g','No hay ningún diseño publicado: la galería sale vacía','Publica diseños en el Prompter › Página web › Diseños en la web');
         var P=S.pay||{};if(!P.bizum&&!P.iban)add('amb','cfg:pay','Faltan los datos de cobro (Bizum o IBAN): el cliente no sabe cómo pagar','Ponlos en el Prompter › Página web › Datos de la web');
         var L=S.legal||{};if(!(L.holder&&L.nif&&L.address))add('amb','cfg:legal','Faltan datos legales (titular, NIF o domicilio) en el aviso legal','Rellénalos en el Prompter › Página web › Datos de la web');
