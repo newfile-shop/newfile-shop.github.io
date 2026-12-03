@@ -869,7 +869,8 @@ header.top nav .cr-nav{order:5}
 .nf-hero-icon.nf-icon-artista{color:#e8b9ff}
 @media(max-width:760px){.hero .wz-ways .nf-hero-icon{width:15px;height:15px}.hero .wz-ways .wz-way>span{min-width:0}}
 @media(min-width:761px){main>.hero .wrap #homeGars .wz-home.ocho{grid-template-columns:repeat(4,minmax(0,1fr))}}
-main>.hero .nf-galeria .nf-gallery-note + .nf-gallery-note{border-top:1px solid #8f79ca55}
+main>.hero .nf-galeria .nf-gallery-note + .nf-gallery-note{position:relative;border-top:0}
+main>.hero .nf-galeria .nf-gallery-note + .nf-gallery-note::before{content:"";position:absolute;left:14px;right:14px;top:0;height:1px;background:#cdb8ffb3}
 html:not([data-theme=dark]){--paper:#efedf6;--card:#f7f4fc;--line:#d6cee7;--nf-well:#eeebf6;--nf-field:#faf7ff}
 html[data-theme=dark]{--nf-well:#151729;--nf-field:#1c1e31}
 html:not([data-theme=dark]) main > section:not(.hero){background-image:radial-gradient(ellipse at 88% 0%,#b39fea36,transparent 55%)}
@@ -925,6 +926,7 @@ html:not([data-theme=dark]) :is(.dlg > .sheet,#wp9Pts .caja) :is(.opt,.empty,.os
 #tus-disenos-propios .nf-art-kicker{color:#e6ff66;font-weight:750}
 .nf-program-pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px;margin:14px 0 18px}
 .nf-program-pair>div{display:grid;align-content:start;gap:5px;border-radius:14px;padding:12px 15px;background:#ffffff0d;border:1px solid #bf99ff54}
+@media(max-width:560px){.nf-program-pair{gap:25px}.nf-program-pair>div+div{position:relative}.nf-program-pair>div+div::before{content:"";position:absolute;left:12px;right:12px;top:-14px;height:1px;background:#cdb8ffb3}}
 .nf-program-pair strong{color:#e6ff66}.nf-program-pair a{justify-self:start;font-weight:750;text-underline-offset:3px}
 #tus-disenos-propios .note{color:#e3d9f4}
 #tus-disenos-propios #nfArtPanel{color:var(--ink);background:var(--card);border-radius:14px;padding:clamp(12px,3vw,24px);margin-top:12px}
@@ -969,6 +971,10 @@ header.top nav .nf-nav-artist{white-space:nowrap;order:6}
 #nfDescDlg .nfd-tag{flex:none;font-size:12px;font-weight:800;padding:5px 9px;border-radius:99px;border:1px solid #cdbfee88;color:#e8e1ff}
 #nfDescDlg .nfd-form{display:flex;gap:8px;margin-top:8px}#nfDescDlg .nfd-form .t{flex:1;min-width:0;background:#fff;color:#15182b}#nfDescDlg .nfd-form .btn{flex:none}
 #nfDescDlg .nfd-err{color:#ffb4b4}#nfDescDlg .nfd-ok{color:#d4f23e}#nfDescDlg .nfd-note{color:#ffe29a}
+.nfd-100 .nfd-of{padding:12px;border-radius:12px;background:#ffffff0d;border:1px solid #bf99ff54}.nfd-100 .nfd-of.super{border-color:#e6ff6699}
+.nfd-100 h4{margin:8px 0 2px;font-size:17px;color:#e6ff66}.nfd-100 .nfd-clave{margin:0 0 6px;font-size:15px}.nfd-100 ul{margin:0;padding-left:18px}.nfd-100 li{margin:4px 0;font-size:14px;line-height:1.4}
+.nfd-100 .nfd-tag{display:inline-block}.nfd-100 .nfd-tag.on{background:#d4f23e;border-color:#d4f23e;color:#15182b!important}
+.nfd-sep{border:0;border-top:1px solid #cdbfee88;margin:14px 20px}.nfd-ej{margin:12px 0 0;font-size:14px;color:#ffe29a}
 #nfDescDlg .nf-loyalty{margin-top:8px}#nfDescDlg .nf-loyalty .note{color:#cdbfee}#nfDescDlg>.btn{margin-top:12px}
 #nfWelcomeDlg{width:min(93vw,500px);max-height:86dvh;padding:0;border-radius:21px;border:1px solid #ac86ff99;background:#1d1533;color:#fff;box-shadow:0 20px 70px #170d2d85}
 #nfWelcomeDlg::backdrop{background:#12092068}
@@ -1647,20 +1653,26 @@ function nfDescNow(){var T=totals(),ah=Math.round((T.qd+T.packDesc+T.disc)*100)/
 function nfDescCoins(){var d=NF_LOYALTY.data,n=d?Math.max(0,Math.min(5,+d.pedidos_ciclo||0)):0,coins=[1,2,3,4,5].map(function(i){var on=i<=n;return '<li class="'+(on?'on':'')+(i===5?' prize':'')+'"><span aria-hidden="true">'+(on?'✓':i===5?'★':i)+'</span><small>'+(i===5?'−15 % en saldo':'Pedido '+i)+'</small><em class="nfd-sr">'+(on?' conseguida':' por conseguir')+'</em></li>'}).join('');
   var h='<section class="nfd-card"><h3>Tus 5 monedas</h3><p>Cada pedido confirmado desbloquea una moneda. Al llegar a la quinta recibes como saldo el <b>15 %</b> de lo pagado en esos artículos, y empieza una ronda nueva.</p><ol class="nfd-coins" aria-label="Monedas conseguidas: '+n+' de 5">'+coins+'</ol>';
   if(d)h+='<p><b>'+n+' de 5.</b> Te '+(d.pedidos_faltan===1?'queda 1 pedido':'quedan '+d.pedidos_faltan+' pedidos')+'.</p><label class="nfd-bar"><span>Además, cada 100 € gastados: <b>−20 %</b> · llevas '+eur(d.euros_ciclo/100)+'</span><progress max="10000" value="'+d.euros_ciclo+'"></progress></label><p><b>Desbloqueado:</b> '+d.tramos+' descuentos del 20 % y '+eur(d.saldo/100)+' de saldo.</p>'+(d.tramos||d.saldo?'<label class="nfd-check"><input type="checkbox" data-nfd-fid'+(ORD.fidelidad?' checked':'')+'><span>Usar mis recompensas en el próximo pedido (el taller confirma el total antes de cobrar)</span></label>':'');
-  else h+='<p class="nfd-note">Además, cada 100 € gastados: <b>−20 %</b> en una compra siguiente.</p>'+nfLoyaltySummary(true);
+  else h+=nfLoyaltySummary(true);
   return h+'</section>'}
+/* 10.44 · hay dos premios con la cifra «100 €» y se confundían: se enseñan juntos, separados y con su ejemplo */
+function nfDesc100(){var activa=!!waBotNumber(),tag=function(on){return '<span class="nfd-tag'+(on?' on':'')+'">'+(on?'Activa':'Muy pronto')+'</span>'},fila=function(a,b){return '<li><b>'+a+'</b> '+b+'</li>'};
+  return '<section class="nfd-card nfd-100"><h3>Dos premios de 100 € (no son el mismo)</h3>'+
+    '<div class="nfd-of super">'+tag(NF_SUPER)+'<h4>🎁 Súper Tarjeta</h4><p class="nfd-clave">En <b>un solo pedido</b></p><ul>'+fila('Cómo:','un pedido con más de 100 € en artículos (el envío no cuenta), ya pagado.')+fila('Premio:','una tarjeta con tu código.')+fila('Se usa:','en otra compra de más de 30 € en artículos: te regalamos una camiseta con el diseño y la zona que elijas. Un uso por tarjeta.')+'</ul>'+
+    (NF_SUPER?'<label class="f">Código de tu Súper Tarjeta<input class="t" data-nfd-super maxlength="22" placeholder="SUPER-…" value="'+esc(ORD.superTarjeta||'')+'"></label>':'')+'</div>'+
+    '<hr class="nfd-sep">'+
+    '<div class="nfd-of acum">'+tag(activa)+'<h4>💶 Cada 100 € acumulados</h4><p class="nfd-clave">Sumando <b>varios pedidos</b></p><ul>'+fila('Cómo:','cada vez que tus pedidos confirmados suman 100 €; lo que sobra cuenta para la siguiente vez.')+fila('Premio:','−20 % en una compra posterior.')+fila('Cuenta:','lo pagado en artículos, 14 días después de la entrega, con tu cuenta de Google y tu WhatsApp vinculado.')+'</ul></div>'+
+    '<p class="nfd-ej"><b>Ejemplo:</b> con un pedido de 120 € te llevas la Súper Tarjeta. Con dos pedidos de 60 € no hay tarjeta, pero esos 120 € suman para el −20 %'+(activa?'':' cuando esté activo')+'.</p></section>'}
 function nfDescPromos(){var W=welcomeS(),h='<section class="nfd-card"><h3>Promociones</h3>',item=function(t,s,b){return '<div class="nfd-item"><div><b>'+t+'</b><small>'+s+'</small></div>'+b+'</div>'},tag=function(t){return '<span class="nfd-tag">'+t+'</span>'};
   if(W.on&&W.pctG>0){var usada=welcomeYa(),puesta=ORD.coupon===W.code;h+=item('Bienvenida · −'+W.pctG+' %','Código '+esc(W.code)+' · una vez por persona, en tu primera compra. Hace falta entrar con Google.',usada?tag('Ya usado'):puesta?'<button type="button" class="chip" data-nfd-quit>✓ Puesto · quitar</button>':'<button type="button" class="chip" data-nfd-use="'+esc(W.code)+'">Usar en mi pedido</button>')}
   var q=qdTiers(),u=cart.filter(function(i){return i.kind!=='art'&&!i.pack}).reduce(function(t,i){return t+i.qty},0);
   q.forEach(function(t){h+=item('Cantidad · −'+t[1]+' %',t[0]+' o más prendas sueltas en el mismo pedido.',tag(u>=t[0]?'✓ Conseguido':(t[0]-u===1?'Te falta 1':'Te faltan '+(t[0]-u))))});
   var c=lookCfg();if(c.min>0&&c.pct>0){var k=cart.length?lookCnt(cart.filter(function(i){return i.kind!=='art'&&!i.pack})):0;h+=item('Look completo · −'+c.pct+' %',c.min+' tipos de prenda distintos (camiseta, sudadera, gorro, pantalón…).',tag(k>=c.min?'✓ Conseguido':(c.min-k===1?'Te falta 1':'Te faltan '+(c.min-k))))}
   if(packHay())h+=item('Pack de 4 prendas · hasta −'+packPct()+' %','Gorro, parte de arriba y pantalón elegidos juntos.','<button type="button" class="chip" data-nfd-pack>Montar el pack</button>');
-  h+=item('Súper Tarjeta'+(NF_SUPER?'':' · próximamente'),'Con más de 100 € en artículos te llevas una tarjeta: en otra compra de más de 30 €, una camiseta de regalo.',NF_SUPER?'':tag('Pronto'));
-  if(NF_SUPER)h+='<label class="f">Código de tu Súper Tarjeta<input class="t" data-nfd-super maxlength="22" placeholder="SUPER-…" value="'+esc(ORD.superTarjeta||'')+'"></label>';
   if(crOn())h+=item('Puntos por tus diseños','Si publicas un diseño y otra persona lo compra, ganas puntos para canjear.','<button type="button" class="chip" data-nfd-points>Mis puntos</button>');
   return h+'</section>'}
 function nfDescCode(){var cp=ORD.coupon?cpFind(ORD.coupon):null;return '<section class="nfd-card"><h3>¿Tienes un código?</h3>'+(cp?'<div class="nfd-item"><div><b>🎟️ '+esc(cp.code)+' · '+nfDescCp(cp)+'</b><small>Puesto para tu próximo pedido'+(+cp.min?' · desde '+eur(+cp.min):'')+'</small></div><button type="button" class="chip" data-nfd-quit>Quitar</button></div>':'')+'<form data-nfd-form class="nfd-form"><input class="t" name="code" autocapitalize="characters" autocomplete="off" maxlength="40" placeholder="Escríbelo aquí" aria-label="Código de descuento" value="'+esc(NFD.cp)+'"><button class="btn" type="submit"'+(NFD.busy?' disabled':'')+'>'+(NFD.busy?'Comprobando…':'Aplicar')+'</button></form>'+(NFD.err?'<p class="nfd-err" role="alert">'+esc(NFD.err)+'</p>':'')+(NFD.msg?'<p class="nfd-ok" role="status">'+esc(NFD.msg)+'</p>':'')+(!crSess()&&crReady()?'<button type="button" class="chip" data-nfd-login>Entrar con Google</button>':'')+'</section>'}
-function nfDescHtml(){return '<button type="button" class="nfd-x" data-nfd-close aria-label="Cerrar">×</button><h2 id="nfDescTitle">Descuentos</h2>'+nfDescNow()+nfDescCoins()+nfDescCode()+nfDescPromos()+'<details class="nfd-card"><summary>Cómo se combinan</summary><ul><li>Un solo código por pedido.</li><li>Los descuentos por cantidad, look completo y pack se aplican solos.</li><li>El código se calcula sobre lo que queda después de esos descuentos; salvo el de bienvenida, los códigos no tocan las prendas del pack.</li><li>El total definitivo te lo confirmamos antes de cobrar.</li></ul></details>'+(cart.length?'<button type="button" class="btn block" data-nfd-cart>Ver mi pedido</button>':'')}
+function nfDescHtml(){return '<button type="button" class="nfd-x" data-nfd-close aria-label="Cerrar">×</button><h2 id="nfDescTitle">Descuentos</h2>'+nfDescNow()+nfDescCoins()+nfDesc100()+nfDescCode()+nfDescPromos()+'<details class="nfd-card"><summary>Cómo se combinan</summary><ul><li>Un solo código por pedido.</li><li>Los descuentos por cantidad, look completo y pack se aplican solos.</li><li>El código se calcula sobre lo que queda después de esos descuentos; salvo el de bienvenida, los códigos no tocan las prendas del pack.</li><li>El total definitivo te lo confirmamos antes de cobrar.</li></ul></details>'+(cart.length?'<button type="button" class="btn block" data-nfd-cart>Ver mi pedido</button>':'')}
 function nfDescPaint(){var d=document.getElementById('nfDescDlg');if(!d||!d.open)return;var y=d.scrollTop;d.innerHTML=nfDescHtml();d.scrollTop=y}
 function nfDescOpen(){var d=document.getElementById('nfDescDlg');if(!d){d=document.createElement('dialog');d.id='nfDescDlg';d.setAttribute('aria-labelledby','nfDescTitle');document.body.appendChild(d);
     d.addEventListener('close',function(){if(location.hash==='#descuentos')history.replaceState(null,'',location.pathname+location.search)});
@@ -1831,7 +1843,7 @@ function demo(){
   ]}
 function load(){
   if(!EF.url||!EF.key||!EF.owner){G=demo();$('#demoBar').hidden=false;return Promise.resolve()}
-  fetch(EF.url+'/rest/v1/rpc/ef_super_tarjeta_activa',{method:'POST',headers:{apikey:EF.key,Authorization:'Bearer '+EF.key,'Content-Type':'application/json'},body:'{}'}).then(function(r){return r.ok?r.json():false}).then(function(active){NF_SUPER=active===true;if($('#dlg.open .cr-mine'))crRenderMine()}).catch(function(){});
+  fetch(EF.url+'/rest/v1/rpc/ef_super_tarjeta_activa',{method:'POST',headers:{apikey:EF.key,Authorization:'Bearer '+EF.key,'Content-Type':'application/json'},body:'{}'}).then(function(r){return r.ok?r.json():false}).then(function(active){NF_SUPER=active===true;nfDescPaint();if($('#dlg.open .cr-mine'))crRenderMine()}).catch(function(){});
   return Promise.all([rest('ef_site?owner=eq.'+EF.owner+'&select=data'),rest('ef_gallery?owner=eq.'+EF.owner+'&published=eq.true&select=id,data&order=sort.asc')]).then(function(r){
     if(r[0][0])S=Object.assign(S,r[0][0].data||{},{prices:Object.assign({},S.prices,(r[0][0].data||{}).prices),ship:Object.assign({},S.ship,(r[0][0].data||{}).ship)});
     if(/^\s*what[\s_-]*problem\s*$/i.test(S.name||''))S.name='NEW FILE';
@@ -3386,7 +3398,7 @@ load().then(function(){S.gars=(S.gars||[]).filter(function(g){return GAR[g]});if
 
   /* ===== Anotador privado: solo el dueño. Se ve únicamente en un dispositivo donde ha iniciado sesión en el Prompter de esta misma dirección; el público no ve nada, tampoco con #admin. Misma interfaz que el del Prompter. ===== */
   (function(){
-    var KEY='ef.adm',NK='ef.adm.an',VER='10.43',st=null,AN={notes:[],del:{},pos:null,hidden:false,mini:false,ign:{},noted:{},open:{new:true,wait:false,chk:true,done:false}},RAD={errors:[]},U={tab:'notes',f:'all',type:'bug',src:'web',edit:null,redo:null,send:'all',sync:'',ok:0,busy:false,login:false,err:'',open:false},tm=0,DRAG=null,ST=false;
+    var KEY='ef.adm',NK='ef.adm.an',VER='10.44',st=null,AN={notes:[],del:{},pos:null,hidden:false,mini:false,ign:{},noted:{},open:{new:true,wait:false,chk:true,done:false}},RAD={errors:[]},U={tab:'notes',f:'all',type:'bug',src:'web',edit:null,redo:null,send:'all',sync:'',ok:0,busy:false,login:false,err:'',open:false},tm=0,DRAG=null,ST=false;
     try{st=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
     try{var a0=JSON.parse(localStorage.getItem(NK)||'null');if(a0&&Array.isArray(a0.notes))AN=Object.assign(AN,a0)}catch(e){}
     if(!EF.url||!EF.key||!EF.owner)return;
