@@ -933,7 +933,25 @@ html:not([data-theme=dark]) :is(.dlg > .sheet,#wp9Pts .caja) :is(.opt,.empty,.os
 #tus-disenos-propios #nfArtPanel :is(a:not(.btn),summary:not(.btn),.note){color:var(--ink)}
 header.top nav .nf-nav-artist{white-space:nowrap;order:6}
 .nf-account-top{flex:none;min-height:42px;border:1px solid #aa8cf4;background:#2a1c42;color:#fff;border-radius:22px;padding:5px 11px;font:inherit;font-size:12px;font-weight:750;cursor:pointer}
-section#trae.nf-trae{background:linear-gradient(125deg,#26164c,#452778)!important;color:#fff;padding:26px 0}.nf-trae .wrap{display:grid;gap:12px}.nf-trae h2{margin:0;font-size:clamp(22px,4.5vw,30px)}.nf-trae ol{display:grid;gap:8px;margin:0;padding:0;list-style:none;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}.nf-trae li{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);border-radius:14px;padding:10px 12px;font-size:14px}.nf-trae li b{display:block;color:#d4f23e}.nf-trae .btn{justify-self:start}.nf-grupos .nf-gr-list{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));margin:14px 0}.nf-grupos .nf-gr-list div{border:1px solid var(--line,#d9dbe6);border-radius:14px;padding:12px;font-size:14px}.nf-grupos .nf-gr-list b{display:block}.nf-invite{margin:14px 0;padding:12px 14px;border-radius:14px;background:#26164c;color:#fff;display:grid;gap:8px;text-align:left}.nf-invite span{font-size:14px}.nf-invite .chip{justify-self:start;background:#d4f23e;color:#15182b;border-color:#d4f23e;font-weight:700}.nf-coins-m{list-style:none;margin:10px 0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;text-align:center}.nf-coins-m li span{display:grid;place-items:center;width:min(100%,52px);aspect-ratio:1;margin:0 auto 4px;border-radius:50%;border:2px dashed #8f7cc4;color:#5b3fd0;font-weight:800;font-size:19px;background:#fff}.nf-coins-m li.prize span{border-color:#d99a10;color:#b07800}.nf-coins-m small{display:block;font-size:11px;line-height:1.2}
+section#trae.nf-trae{background:linear-gradient(125deg,#26164c,#452778)!important;color:#fff;padding:26px 0}.nf-trae .wrap{display:grid;gap:12px}.nf-trae h2{margin:0;font-size:clamp(22px,4.5vw,30px)}.nf-trae ol{display:grid;gap:8px;margin:0;padding:0;list-style:none;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}.nf-trae li{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);border-radius:14px;padding:10px 12px;font-size:14px}.nf-trae li b{display:block;color:#d4f23e}.nf-trae .btn{justify-self:start}.nf-grupos .nf-gr-list{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));margin:14px 0}.nf-grupos .nf-gr-list div{border:1px solid var(--line,#d9dbe6);border-radius:14px;padding:12px;font-size:14px}.nf-grupos .nf-gr-list b{display:block}.nf-sub{display:none}
+@media(min-width:761px){header.top nav,header.top .nsep,header.top .hsep{display:none!important}header.top>.wrap>.logo{margin-right:auto}header.top .nf-account-top{white-space:nowrap}.nf-grp{max-width:100%;flex-wrap:wrap}
+header.top .nf-sub{display:block;background:#0c0d16;border-top:1px solid #ffffff1a}
+.nf-sub .in{width:min(100%,1680px);margin:0 auto;padding:8px clamp(16px,4.4vw,74px);display:flex;flex-wrap:wrap;gap:8px 10px;align-items:stretch}
+.nf-grp{flex:1 1 auto;display:flex;align-items:center;gap:2px;padding:4px 5px 4px 12px;border-radius:16px;border:1px solid #ffffff22;background:#161728}
+.nf-grp[hidden]{display:none}
+.nf-grp>span{font-size:10px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:#a99ddb;margin-right:6px}
+.nf-grp a{display:inline-flex;align-items:center;gap:6px;padding:7px 9px;border-radius:11px;color:#f5f3ff;text-decoration:none;font-weight:600;font-size:13.5px;line-height:1.2;white-space:nowrap;cursor:pointer}
+.nf-grp a[hidden]{display:none}
+.nf-grp a:hover{background:#2b2342}.nf-grp a:focus-visible{outline:2px solid var(--nf-lime,#d4f23e);outline-offset:1px}
+.nf-grp a.on{background:#35265c;box-shadow:inset 0 0 0 1px #987cf2}
+.nf-grp a.main{background:var(--nf-lime,#d4f23e);color:#121421;font-weight:800}.nf-grp a.main:hover{filter:brightness(.95)}
+.nf-grp a i{font-style:normal;font-size:15px}
+main>section.s,main>section,#tus-disenos-propios,#personaliza,#pack,#trae,#grupos{scroll-margin-top:132px!important}
+header.top.nf-bar-off .nf-sub{display:none}}
+#nfMobileMore{width:min(92vw,420px);padding:8px;display:none;grid-template-columns:1fr 1fr;gap:6px}#nfMobileMore:popover-open{display:grid}
+#nfMobileMore a{display:grid!important;align-content:start;gap:2px;white-space:normal!important;padding:10px 11px!important;border:1px solid #ffffff22;border-radius:12px!important;background:#1d1d2c}
+#nfMobileMore a b{font-size:14px}#nfMobileMore a small{font-size:12px;opacity:.78;line-height:1.25}
+.nf-invite{margin:14px 0;padding:12px 14px;border-radius:14px;background:#26164c;color:#fff;display:grid;gap:8px;text-align:left}.nf-invite span{font-size:14px}.nf-invite .chip{justify-self:start;background:#d4f23e;color:#15182b;border-color:#d4f23e;font-weight:700}.nf-coins-m{list-style:none;margin:10px 0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;text-align:center}.nf-coins-m li span{display:grid;place-items:center;width:min(100%,52px);aspect-ratio:1;margin:0 auto 4px;border-radius:50%;border:2px dashed #8f7cc4;color:#5b3fd0;font-weight:800;font-size:19px;background:#fff}.nf-coins-m li.prize span{border-color:#d99a10;color:#b07800}.nf-coins-m small{display:block;font-size:11px;line-height:1.2}
 .nf-supercard{background:linear-gradient(125deg,#26164c,#452778);color:#fff;border:1px solid #b891ff;border-radius:18px;margin:16px 0;padding:14px 16px}
 .nf-supercard b{color:#e7ff73}.nf-supercard p{margin:6px 0}
 .nf-loyalty{display:grid;gap:9px;margin:14px 0}.nf-loyalty article{background:var(--card);padding:11px 13px;border:1px solid var(--line);border-radius:12px}
@@ -1022,12 +1040,12 @@ section#trae.nf-trae{background:linear-gradient(125deg,#26164c,#452778)!importan
     <button type="button" data-mobile-act="cart">Mi pedido <span class="nf-mobile-count">0</span></button>
   </div>
   <div id="nfMobileMore" popover aria-label="Más secciones">
-    <a href="#extras" data-mobile-extra>Extras</a>
-    <a href="#descuentos" data-nf-desc>🤝 Trae a un amigo</a>
-    <a href="#grupos">Pedidos en grupo</a>
-    <a href="#como">Cómo funciona</a>
-    <a href="#opiniones">Opiniones</a>
-    <a href="#dudas">Dudas</a>
+    <a href="#extras" data-mobile-extra><b>✨ Extras</b><small>Pegatinas y complementos a tu gusto</small></a>
+    <a href="#descuentos" data-nf-desc><b>🤝 Trae a un amigo</b><small>Él −10 %, tú 8 € por amigo</small></a>
+    <a href="#grupos"><b>👥 Pedidos en grupo</b><small>Equipos, peñas, clases, empresas</small></a>
+    <a href="#como"><b>ℹ️ Cómo funciona</b><small>Los pasos, de la idea a tu casa</small></a>
+    <a href="#opiniones"><b>💬 Opiniones</b><small>Lo que dicen otros clientes</small></a>
+    <a href="#dudas"><b>❓ Dudas</b><small>Plazos, envíos y preguntas</small></a>
   </div>
   <button type="button" class="nf-header-designer">✎ Asistente</button>
   <button type="button" class="nf-account-top" data-nf-account>Iniciar sesión con Google</button>
@@ -1698,6 +1716,19 @@ function nfRefChips(T){var h='';if(ORD.ref)h+='<div class="cp on"><span>🤝 <b>
   if(ORD.vale)h+='<div class="cp on"><span>🎟️ <b>Vale de amigos</b> '+(T.vd?'−'+eur(T.vd):'· solo en pedidos de más de 30 € en artículos')+'</span><button type="button" class="rm" data-valerm>Quitar</button></div>';
   return h+(ORD.ref||ORD.vale?'<p class="note" style="margin:6px 0 0">Esto va además de los otros descuentos. El taller lo confirma con tu pedido antes de cobrar.</p>':'')}
 /* 10.47 · «Trae personas» a la vista (banda, pedido enviado, pie) y pedidos en grupo */
+/* 10.50 · barra clara en escritorio: fila de tarjetas por tema, todo a la vista y sin «Más» */
+var NF_BAR=[['Crea',[['personaliza','✏️','Crear mi prenda','Empieza aquí: elige prenda y diseño','#personaliza','main'],['disenos','🖼️','Diseños','Mira los diseños ya hechos','#disenos'],['extras','✨','Extras','Pegatinas y complementos personalizables','#extras'],['pack','🎁','Pack completo','Un look completo con descuento','#pack']]],
+  ['Ahorra',[['','🏷️','Descuentos y amigos','Tus descuentos y tu código para invitar amigos','#descuentos','','desc'],['gana-puntos','⭐','Gana puntos','Gana puntos si otras personas compran tu diseño','#gana-puntos']]],
+  ['Artistas',[['','✦','Arte propio','Presenta tu arte hecho a mano y cobra por las ventas','#tus-disenos-propios','','arte']]],
+  ['Ayuda',[['como','ℹ️','Cómo funciona','Los pasos, de la idea a tu casa','#como'],['grupos','👥','Pedidos en grupo','Equipos, peñas, clases y empresas','#grupos'],['opiniones','💬','Opiniones','Lo que dicen otros clientes','#opiniones'],['dudas','❓','Dudas','Plazos, envíos y preguntas frecuentes','#dudas']]]];
+function nfBarInit(){var h=document.querySelector('header.top');if(!h||h.querySelector('.nf-sub'))return;
+  h.insertAdjacentHTML('beforeend','<div class="nf-sub"><div class="in" role="navigation" aria-label="Secciones de la tienda">'+NF_BAR.map(function(g){return '<div class="nf-grp"><span>'+g[0]+'</span>'+g[1].map(function(x){return '<a href="'+x[4]+'"'+(x[0]?' data-sec="'+x[0]+'"':'')+(x[6]==='desc'?' data-nf-desc':'')+' data-nfb="'+(x[0]||x[6])+'"'+(x[5]==='main'?' class="main"':'')+'><i aria-hidden="true">'+x[1]+'</i>'+x[2]+'</a>'}).join('')+'</div>'}).join('')+'</div></div>');
+  nfBarSync();var m=document.querySelector('main');if(m)new MutationObserver(nfBarSync).observe(m,{childList:true});var n=0,t=setInterval(function(){nfBarSync();if(++n>20)clearInterval(t)},1000)}
+function nfBarSync(){var b=document.querySelector('.nf-sub');if(!b)return;var has={pack:document.querySelector('header.top nav [data-sec="pack"]'),'gana-puntos':document.querySelector('header.top nav .cr-nav'),extras:document.getElementById('extras'),arte:document.getElementById('tus-disenos-propios'),grupos:document.getElementById('grupos')};
+  b.querySelectorAll('a[data-nfb]').forEach(function(a){var k=a.dataset.nfb;if(k in has){a.hidden=!has[k];if(k==='pack'&&has.pack){var t=has.pack.textContent.replace(/^[^A-Za-z0-9]+/,'').trim();if(t&&a.lastChild.nodeType===3&&a.lastChild.textContent!==t)a.lastChild.textContent=t}}});
+  b.querySelectorAll('.nf-grp').forEach(function(g){g.hidden=!g.querySelector('a:not([hidden])')})}
+nfBarInit();
+(function(){var y=0,h=document.querySelector('header.top');if(!h)return;addEventListener('scroll',function(){var s=scrollY;if(s>260&&s>y+4)h.classList.add('nf-bar-off');else if(s<y-4||s<120)h.classList.remove('nf-bar-off');y=s},{passive:true})})();
 function nfTraeShow(){var e=document.getElementById('trae');if(e)e.hidden=!NF_REFER}
 function nfDoneInvite(){var ig=S&&S.instagram?String(S.instagram).replace('@',''):'';return (NF_REFER?'<div class="nf-invite"><b>🤝 Trae a un amigo</b><span>Él tiene −10 % en su primera compra y tú un vale de 8 € por cada amigo que compre.</span><button type="button" class="chip" data-nf-desc>Ver mi código</button></div>':'')+(ig?'<p style="font-size:14px">📸 Cuando la recibas, enséñanos tu prenda en Instagram y etiqueta <b>@'+esc(ig)+'</b>.</p>':'')}
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-nf-grupo]');if(!b)return;e.preventDefault();var l=waLink('Hola, queremos hacer un pedido en grupo (equipo, peña, clase…). Somos __ personas y queremos __. ¿Me preparáis presupuesto?');if(l)window.open(l,'_blank','noopener');else say('Escríbenos por el botón de ayuda y te preparamos el presupuesto')});
@@ -2977,7 +3008,7 @@ function themeBtn(){var d=document.documentElement.dataset.theme==='dark',b=$('#
 /* móvil: barra inferior y menú «Más» */
 $('#tabCart').addEventListener('click',function(){renderCart();openDlg()});
 function moreHtml(){var d=document.documentElement.dataset.theme==='dark',it=function(h,ic,t,sub,x){return '<a class="mi" href="'+h+'"'+(x||'')+'><span class="mi-i">'+ic+'</span><span><b>'+t+'</b>'+(sub?'<small>'+sub+'</small>':'')+'</span></a>'};
-  return '<h2>Más</h2><div class="mgrp"><small class="mg-t">Ayuda</small>'+it('#dudas','❓','Dudas frecuentes','Plazos, pagos, tallas y lavado')+(S.email?it('mailto:'+esc(S.email),'✉️','Email',esc(S.email)):'')+'</div>'+
+  return '<h2>Más</h2><div class="mgrp"><small class="mg-t">Ahorra y compra</small>'+it('#descuentos','🏷️','Descuentos y amigos','Tus descuentos y tu código para invitar',' data-nf-desc')+(document.getElementById('extras')?it('#extras','✨','Extras','Pegatinas y complementos'):'')+it('#grupos','👥','Pedidos en grupo','Equipos, peñas, clases y empresas')+'</div><div class="mgrp"><small class="mg-t">Ayuda</small>'+it('#dudas','❓','Dudas frecuentes','Plazos, pagos, tallas y lavado')+(S.email?it('mailto:'+esc(S.email),'✉️','Email',esc(S.email)):'')+'</div>'+
     '<div class="mgrp"><small class="mg-t">Conócenos</small>'+it('#como','👣','Cómo funciona','Tres pasos y listo')+it('#opiniones','⭐','Opiniones','Lo que dicen los clientes')+(S.instagram?it('https://instagram.com/'+esc(S.instagram.replace('@','')),'📸','Instagram',esc(S.instagram),' target="_blank" rel="noopener"'):'')+'</div>'+
     crMenu(it)+'<div class="mgrp"><small class="mg-t">Ajustes</small><button type="button" class="mi" data-moretheme><span class="mi-i">'+(d?'☀️':'🌙')+'</span><span><b>'+(d?'Modo claro':'Modo oscuro')+'</b><small>Cambia los colores de la web</small></span></button></div>'+
     '<div class="mgrp"><small class="mg-t">Legal</small>'+it('#aviso-legal','📄','Aviso legal','',' data-legal="aviso"')+it('#condiciones','🧾','Condiciones de venta','Devoluciones y garantía',' data-legal="cond"')+it('privacidad.html','🔒','Privacidad','')+'</div>'}
@@ -3461,7 +3492,7 @@ load().then(function(){S.gars=(S.gars||[]).filter(function(g){return GAR[g]});if
 
   /* ===== Anotador privado: solo el dueño. Se ve únicamente en un dispositivo donde ha iniciado sesión en el Prompter de esta misma dirección; el público no ve nada, tampoco con #admin. Misma interfaz que el del Prompter. ===== */
   (function(){
-    var KEY='ef.adm',NK='ef.adm.an',VER='10.49',st=null,AN={notes:[],del:{},pos:null,hidden:false,mini:false,ign:{},noted:{},open:{new:true,wait:false,chk:true,done:false}},RAD={errors:[]},U={tab:'notes',f:'all',type:'bug',src:'web',edit:null,redo:null,send:'all',sync:'',ok:0,busy:false,login:false,err:'',open:false},tm=0,DRAG=null,ST=false;
+    var KEY='ef.adm',NK='ef.adm.an',VER='10.50',st=null,AN={notes:[],del:{},pos:null,hidden:false,mini:false,ign:{},noted:{},open:{new:true,wait:false,chk:true,done:false}},RAD={errors:[]},U={tab:'notes',f:'all',type:'bug',src:'web',edit:null,redo:null,send:'all',sync:'',ok:0,busy:false,login:false,err:'',open:false},tm=0,DRAG=null,ST=false;
     try{st=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
     try{var a0=JSON.parse(localStorage.getItem(NK)||'null');if(a0&&Array.isArray(a0.notes))AN=Object.assign(AN,a0)}catch(e){}
     if(!EF.url||!EF.key||!EF.owner)return;
