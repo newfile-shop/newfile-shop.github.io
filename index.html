@@ -946,6 +946,12 @@ header.top .nf-sub{display:block;background:#0c0d16;border-top:1px solid #ffffff
 .nf-grp a.on{background:#35265c;box-shadow:inset 0 0 0 1px #987cf2}
 .nf-grp a.main{background:var(--nf-lime,#d4f23e);color:#121421;font-weight:800}.nf-grp a.main:hover{filter:brightness(.95)}
 .nf-grp a i{font-style:normal;font-size:15px}
+header.top>.wrap>.nf-grp.nf-top-grp{flex:0 0 auto;margin:0 10px;padding:3px 4px}header.top>.wrap>.nf-top-grp>span,header.top>.wrap>.nf-top-grp a i{display:none}header.top>.wrap>.nf-top-grp a{padding:7px 8px;font-size:13px}
+@media(min-width:1700px){header.top>.wrap>.nf-top-grp>span{display:inline}header.top>.wrap>.nf-top-grp a i{display:inline}header.top>.wrap>.nf-grp.nf-top-grp{padding:4px 5px 4px 12px}}header.top>.wrap #cartBtn,header.top>.wrap .nf-account-top{white-space:nowrap}
+.nf-arch-top{display:none;align-items:center;gap:7px;min-height:44px;padding:0 14px;border-radius:999px;border:2px solid var(--nf-lime,#d4f23e);background:#26164c;color:#fff;font:inherit;font-weight:800;font-size:14px;cursor:pointer;box-shadow:0 0 14px #d4f23e55;white-space:nowrap}
+.nf-arch-top:hover{background:#35265c}.nf-arch-top b{background:var(--nf-lime,#d4f23e);color:#15182b;border-radius:99px;padding:1px 8px;font-size:12px}
+@media(min-width:761px){.nf-arch-top.on{display:inline-flex}}
+.nf-mobile-nav .nfa-chip{border-color:var(--nf-lime,#d4f23e)!important;background:#26164c!important;box-shadow:0 0 10px #d4f23e55}
 main>section.s,main>section,#tus-disenos-propios,#personaliza,#pack,#trae,#grupos{scroll-margin-top:132px!important}
 header.top.nf-bar-off .nf-sub{display:none}}
 #nfMobileMore{width:min(92vw,420px);padding:8px;display:none;grid-template-columns:1fr 1fr;gap:6px}#nfMobileMore:popover-open{display:grid}
@@ -982,6 +988,7 @@ header.top.nf-bar-off .nf-sub{display:none}}
 #nfDescDlg .nfd-coins li.on span{border-style:solid;border-color:#fff3c4;background:radial-gradient(circle at 35% 30%,#fff0a8,#ffc93c 55%,#d99a10);color:#3a2800;box-shadow:0 0 14px #ffc93c88}
 #nfDescDlg .nfd-coins small{display:block;font-size:11px;line-height:1.2}
 #nfDescDlg .nfd-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+header.top .nf-arch-top:not(.on){display:none!important}@media(max-width:760px){header.top .nf-arch-top{display:none!important}}
 section#archivos.nf-arch{background:linear-gradient(125deg,#0f2447,#2c2f7c)!important;color:#fff;padding:26px 0}.nf-arch .wrap{display:grid;gap:12px}.nf-arch h2{margin:0;font-size:clamp(22px,4.5vw,30px)}.nf-arch ol{display:grid;gap:8px;margin:0;padding:0;list-style:none;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}.nf-arch li{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);border-radius:14px;padding:10px 12px;font-size:14px}.nf-arch li b{display:block;color:#d4f23e}.nf-arch .btn{justify-self:start}.nf-arch .nfa-bases{color:#d9e4ff;font-size:13px}
 #nfArchDlg{width:min(95vw,600px);max-height:90dvh;padding:18px 16px 22px;border-radius:21px;border:1px solid #7f9cff99;background:#121a36;color:#fff;box-shadow:0 20px 70px #0a0f2685;overscroll-behavior:contain}
 #nfArchDlg::backdrop{background:#070b1fcc}
@@ -1049,6 +1056,7 @@ section#archivos.nf-arch{background:linear-gradient(125deg,#0f2447,#2c2f7c)!impo
   <nav aria-label="Secciones"><a href="#disenos" data-sec="disenos">Diseños</a><a href="#personaliza" data-sec="personaliza">Tu look</a><a href="#descuentos" data-nf-desc>Descuentos y amigos</a><i class="nsep" aria-hidden="true"></i><a href="#como" data-sec="como">Cómo funciona</a><a href="#opiniones" data-sec="opiniones">Opiniones</a><a href="#dudas" data-sec="dudas">Dudas</a></nav><i class="nsep hsep" aria-hidden="true"></i>
   <div class="nf-mobile-nav" role="navigation" aria-label="Accesos rápidos. Desliza para ver más.">
     <a href="#personaliza" data-sec="personaliza">Crear</a>
+    <button type="button" class="nfa-chip" data-nf-arch data-nfa-rail hidden>🗂️ Mis archivos</button>
     <button type="button" data-nf-desc>🏷️ Descuentos y amigos</button>
     <a href="#pack" data-mobile-pack hidden>Pack completo con −30%</a>
     <a href="#disenos" data-sec="disenos">Diseños</a>
@@ -1056,6 +1064,10 @@ section#archivos.nf-arch{background:linear-gradient(125deg,#0f2447,#2c2f7c)!impo
     <button type="button" popovertarget="nfMobileMore">Más <span aria-hidden="true">⌄</span></button>
     <a href="#gana-puntos" data-sec="gana-puntos" data-mobile-points hidden>⭐ Gana puntos</a>
     <a href="#tus-disenos-propios">✦ Arte propio</a>
+    <a href="#como">ℹ️ Cómo funciona</a>
+    <a href="#grupos">👥 Pedidos en grupo</a>
+    <a href="#opiniones">💬 Opiniones</a>
+    <a href="#dudas">❓ Dudas</a>
     <button type="button" data-mobile-act="assist">Asistente</button>
     <button type="button" data-mobile-act="theme" aria-pressed="false">Modo nocturno</button>
     <button type="button" data-mobile-act="cart">Mi pedido <span class="nf-mobile-count">0</span></button>
@@ -1746,12 +1758,17 @@ var NF_BAR=[['Crea',[['personaliza','✏️','Crear mi prenda','Empieza aquí: e
   ['Artistas',[['','✦','Arte propio','Presenta tu arte hecho a mano y cobra por las ventas','#tus-disenos-propios','','arte']]],
   ['Ayuda',[['como','ℹ️','Cómo funciona','Los pasos, de la idea a tu casa','#como'],['grupos','👥','Pedidos en grupo','Equipos, peñas, clases y empresas','#grupos'],['opiniones','💬','Opiniones','Lo que dicen otros clientes','#opiniones'],['dudas','❓','Dudas','Plazos, envíos y preguntas frecuentes','#dudas']]]];
 function nfBarInit(){var h=document.querySelector('header.top');if(!h||h.querySelector('.nf-sub'))return;
-  h.insertAdjacentHTML('beforeend','<div class="nf-sub"><div class="in" role="navigation" aria-label="Secciones de la tienda">'+NF_BAR.map(function(g){return '<div class="nf-grp"><span>'+g[0]+'</span>'+g[1].map(function(x){return '<a href="'+x[4]+'"'+(x[0]?' data-sec="'+x[0]+'"':'')+(x[6]==='desc'?' data-nf-desc':'')+(x[6]==='arch'?' data-nf-arch':'')+' data-nfb="'+(x[0]||x[6])+'"'+(x[5]==='main'?' class="main"':'')+'><i aria-hidden="true">'+x[1]+'</i>'+x[2]+'</a>'}).join('')+'</div>'}).join('')+'</div></div>');
+  h.insertAdjacentHTML('beforeend','<div class="nf-sub"><div class="in" role="navigation" aria-label="Secciones de la tienda">'+NF_BAR.map(function(g){return '<div class="nf-grp" data-g="'+g[0]+'"><span>'+g[0]+'</span>'+g[1].map(function(x){return '<a href="'+x[4]+'"'+(x[0]?' data-sec="'+x[0]+'"':'')+(x[6]==='desc'?' data-nf-desc':'')+(x[6]==='arch'?' data-nf-arch':'')+' data-nfb="'+(x[0]||x[6])+'"'+(x[5]==='main'?' class="main"':'')+'><i aria-hidden="true">'+x[1]+'</i>'+x[2]+'</a>'}).join('')+'</div>'}).join('')+'</div></div>');
   nfBarSync();var m=document.querySelector('main');if(m)new MutationObserver(nfBarSync).observe(m,{childList:true});var n=0,t=setInterval(function(){nfBarSync();if(++n>20)clearInterval(t)},1000)}
 function nfBarSync(){var b=document.querySelector('.nf-sub');if(!b)return;var has={pack:document.querySelector('header.top nav [data-sec="pack"]'),'gana-puntos':document.querySelector('header.top nav .cr-nav'),extras:document.getElementById('extras'),arte:document.getElementById('tus-disenos-propios'),grupos:document.getElementById('grupos'),arch:NF_ARCH.on?document.body:null};
   b.querySelectorAll('a[data-nfb]').forEach(function(a){var k=a.dataset.nfb;if(k in has){a.hidden=!has[k];if(k==='pack'&&has.pack){var t=has.pack.textContent.replace(/^[^A-Za-z0-9]+/,'').trim();if(t&&a.lastChild.nodeType===3&&a.lastChild.textContent!==t)a.lastChild.textContent=t}}});
   b.querySelectorAll('.nf-grp').forEach(function(g){g.hidden=!g.querySelector('a:not([hidden])')})}
-nfBarInit();
+function nfBarPlace(){var h=document.querySelector('header.top'),g=h&&h.querySelector('.nf-grp[data-g="Ayuda"]'),top=h&&h.querySelector(':scope>.wrap'),inn=h&&h.querySelector('.nf-sub .in');if(!g||!top||!inn)return;
+  var back=function(){if(g.parentNode===top){inn.appendChild(g);g.classList.remove('nf-top-grp')}};
+  if(innerWidth<1180){back();return}
+  if(g.parentNode!==top){top.insertBefore(g,top.querySelector('.nf-account-top')||null);g.classList.add('nf-top-grp')}
+  var lg=top.querySelector('.logo');var cb=top.querySelector('#cartBtn');var tot=0,n=0;[].forEach.call(top.children,function(c){var w=c.getBoundingClientRect().width;if(w>0){tot+=w;n++}});if(tot+n*8+24>top.clientWidth||(lg&&lg.getBoundingClientRect().width<100)||(cb&&cb.getBoundingClientRect().height>60)||g.getBoundingClientRect().height>60)back()}
+nfBarInit();nfBarPlace();addEventListener('resize',nfBarPlace);addEventListener('load',nfBarPlace);setTimeout(nfBarPlace,1500);
 (function(){var y=0,h=document.querySelector('header.top');if(!h)return;addEventListener('scroll',function(){var s=scrollY;if(s>260&&s>y+4)h.classList.add('nf-bar-off');else if(s<y-4||s<120)h.classList.remove('nf-bar-off');y=s},{passive:true})})();
 function nfTraeShow(){var e=document.getElementById('trae');if(e)e.hidden=!NF_REFER}
 function nfDoneInvite(c,tel){var ig=S&&S.instagram?String(S.instagram).replace('@',''):'';return (nfArchPendAdd(c,tel)?'<div class="nf-invite"><b>🗂️ Tu pedido trae un archivo</b><span>Entra con Google y ábrelo en «Mis archivos». Los poco comunes y los raros regalan vales.</span><button type="button" class="chip" data-nf-arch>Abrir mi archivo</button></div>':'')+(NF_REFER?'<div class="nf-invite"><b>🤝 Trae a un amigo</b><span>Él tiene −10 % en su primera compra y tú un vale de 8 € por cada amigo que compre.</span><button type="button" class="chip" data-nf-desc>Ver mi código</button></div>':'')+(ig?'<p style="font-size:14px">📸 Cuando la recibas, enséñanos tu prenda en Instagram y etiqueta <b>@'+esc(ig)+'</b>.</p>':'')}
@@ -1786,10 +1803,14 @@ function nfDescCode(){var cp=ORD.coupon?cpFind(ORD.coupon):null;return '<section
 function nfArchPend(){try{var a=JSON.parse(localStorage.getItem(NF_ARCH_KEY)||'[]');return Array.isArray(a)?a.filter(function(x){return x&&/^[A-Za-z0-9-]{4,24}$/.test(x.c||'')&&/^[0-9]{9}$/.test(x.t||'')&&Date.now()-(+x.at||0)<60*864e5}).slice(0,5):[]}catch(e){return []}}
 function nfArchPendSave(a){try{if(a.length)localStorage.setItem(NF_ARCH_KEY,JSON.stringify(a.slice(0,5)));else localStorage.removeItem(NF_ARCH_KEY)}catch(e){}}
 function nfArchPendAdd(c,tel){var t=String(tel||'').replace(/\D/g,'').slice(-9);if(!NF_ARCH.on||!/^[0-9]{9}$/.test(t)||!/^[A-Za-z0-9-]{4,24}$/.test(String(c||'')))return false;var a=nfArchPend().filter(function(x){return x.c!==c});a.unshift({c:String(c),t:t,at:Date.now()});nfArchPendSave(a);return true}
-function nfArchShow(){var e=document.getElementById('archivos');if(e)e.hidden=!NF_ARCH.on;var fl=document.getElementById('footLinks');if(fl&&NF_ARCH.on&&!fl.querySelector('[data-nf-arch]'))fl.insertAdjacentHTML('beforeend','<a href="#mis-archivos" data-nf-arch>Mis archivos</a><a href="#bases-archivos" data-legal="archivos">Bases de los archivos</a>');nfBarSync()}
+function nfArchBadge(){var b=document.querySelector('.nf-arch-top'),s=crSess(),D=NF_ARCH.data;if(!b)return;var n=D&&s&&NF_ARCH.owner===s.uid?D.tengo:null;b.innerHTML='🗂️ Mis archivos'+(n!=null?' <b>'+n+'/24</b>':' <b>24</b>')}
+function nfArchShow(){var e=document.getElementById('archivos');if(e)e.hidden=!NF_ARCH.on;document.querySelectorAll('[data-nfa-rail]').forEach(function(b){b.hidden=!NF_ARCH.on});
+  var tp=document.querySelector('header.top>.wrap');if(tp&&!tp.querySelector('.nf-arch-top')){var bt=document.createElement('button');bt.type='button';bt.className='nf-arch-top';bt.setAttribute('data-nf-arch','');bt.setAttribute('aria-label','Mis archivos: tu colección de 24 archivos');tp.insertBefore(bt,tp.querySelector('.nf-account-top')||null)}
+  var tb=document.querySelector('.nf-arch-top');if(tb){tb.classList.toggle('on',NF_ARCH.on);nfArchBadge()}
+  var fl=document.getElementById('footLinks');if(fl&&NF_ARCH.on&&!fl.querySelector('[data-nf-arch]'))fl.insertAdjacentHTML('beforeend','<a href="#mis-archivos" data-nf-arch>Mis archivos</a><a href="#bases-archivos" data-legal="archivos">Bases de los archivos</a>');nfBarSync()}
 function nfArchBoot(){if(!NF_ARCH.on)return;var d=document.getElementById('nfArchDlg');if(d&&d.open)nfArchLoad(false);if(location.hash==='#mis-archivos')nfArchOpen()}
 function nfArchLoad(force){var s=crSess();if(!NF_ARCH.on||!s||!crReady())return;if(NF_ARCH.owner!==s.uid){NF_ARCH.owner=s.uid;NF_ARCH.phase='';NF_ARCH.data=null;NF_ARCH.res=null}if(NF_ARCH.phase==='loading'||(!force&&NF_ARCH.phase==='ready'))return;NF_ARCH.phase='loading';var v=NF_ARCH.owner;nfArchPaint();
-  crRpc('ef_archivos_mios',{p_tienda:EF.owner}).then(function(d){if(NF_ARCH.owner!==v)return;NF_ARCH.phase='ready';NF_ARCH.data=d;nfArchPaint();nfDescPaint()},function(e){if(NF_ARCH.owner!==v)return;NF_ARCH.phase='error';NF_ARCH.msg=e.message;nfArchPaint()})}
+  crRpc('ef_archivos_mios',{p_tienda:EF.owner}).then(function(d){if(NF_ARCH.owner!==v)return;NF_ARCH.phase='ready';NF_ARCH.data=d;nfArchBadge();nfArchPaint();nfDescPaint()},function(e){if(NF_ARCH.owner!==v)return;NF_ARCH.phase='error';NF_ARCH.msg=e.message;nfArchPaint()})}
 function nfArchDo(fn,args,done){if(NF_ARCH.busy)return;NF_ARCH.busy=true;NF_ARCH.err='';NF_ARCH.res=null;nfArchPaint();
   crRpc(fn,Object.assign({p_tienda:EF.owner},args)).then(function(r){NF_ARCH.busy=false;NF_ARCH.res=r;if(done)done(r);nfArchLoad(true);nfArchPaint()},function(e){NF_ARCH.busy=false;NF_ARCH.err=e.message;if(done&&/ya se abrió|cancelado|antiguo/.test(e.message))done(null);nfArchPaint()})}
 function nfArchRes(){var r=NF_ARCH.res;if(!r||!r.archivo)return '';var a=r.archivo,h='<section class="nfa-res nfa-'+esc(a.rareza)+'" role="status"><small>'+(r.nuevo?'¡Archivo nuevo!':'Repetido: ya lo tenías')+'</small><b>#'+('0'+a.id).slice(-2)+' · '+esc(a.nombre)+'</b><span class="nfa-r">'+esc(NF_ARCH_RN[a.rareza]||'')+'</span>';
@@ -1797,23 +1818,24 @@ function nfArchRes(){var r=NF_ARCH.res;if(!r||!r.archivo)return '';var a=r.archi
   if(r.completo)h+='<p>🏆 ¡Colección completa! Vale de <b>'+eur(+r.completo.euros||0)+'</b>: <code>'+esc(r.completo.vale)+'</code></p>';
   return h+'<small>Llevas '+(+r.tengo||0)+' de 24.</small></section>'}
 function nfArchHow(){return '<details class="nfa-card"><summary>Cómo se consiguen</summary><ul><li><b>Cada día:</b> un archivo gratis al abrir el regalo de la portada (común o poco común, sin vale).</li><li><b>Con cada pedido:</b> cada pedido trae un archivo. Los poco comunes y los raros regalan un vale que se activa cuando cobramos ese pedido.</li><li><b>Con amigos:</b> cuando un amigo compra con tu código, ganas un archivo.</li><li><b>Con códigos:</b> a veces damos códigos <code>FILE-…</code> en Instagram para un archivo concreto.</li><li><b>Colección completa:</b> con los 24 hay un premio final.</li></ul><p><a href="#bases-archivos" data-legal="archivos">Leer las bases</a></p></details>'}
+var NF_ARCH_NAMES=['Nuevo documento','Sin título','Copia de seguridad','Borrador final','Final_v2','Final_v2_ahora_sí','Papelera vacía','Carpeta nueva','Captura de pantalla','Arrastrar y soltar','Guardar como','Deshacer','Archivo adjunto','Acceso directo','Modo borrador','Plantilla maestra','Capa oculta','Película DTF','Paleta de colores','Prueba de impresión','Archivo comprimido'];
+function nfArchGrid(L){return '<ul class="nfa-grid">'+L.map(function(a){return '<li class="nfa-'+esc(a.rareza)+(a.tengo?' on':'')+'"><i>#'+('0'+a.id).slice(-2)+'</i><b>'+(a.tengo?esc(a.nombre):'???')+'</b><small>'+esc(NF_ARCH_RN[a.rareza]||'')+(a.veces>1?' · ×'+a.veces:'')+'</small></li>'}).join('')+'</ul>'}
 function nfArchHtml(){var s=crSess(),D=NF_ARCH.data&&NF_ARCH.owner===(s&&s.uid)?NF_ARCH.data:null,h='<button type="button" class="nfd-x" data-nfa-close aria-label="Cerrar">×</button><h2 id="nfArchTitle">🗂️ Mis archivos</h2>';
   if(!NF_ARCH.on)return h+'<p><span class="nfa-tag">Muy pronto</span> Estamos preparando la colección de archivos.</p>';
   h+='<p>Colecciona los <b>24 archivos</b> de NEW FILE. Los poco comunes y los raros regalan vales.</p>';
-  if(!s)return h+'<section class="nfa-card"><h3>Entra con Google para coleccionar</h3><p>Así guardamos tu colección y tus vales.</p><button type="button" class="btn block" data-nfa-login>Entrar con Google</button></section>'+nfArchHow();
+  if(!s){var pv=[];for(var i=0;i<24;i++)pv.push({id:i+1,nombre:NF_ARCH_NAMES[i]||'',rareza:i<15?'comun':i<21?'poco':'raro',tengo:false,veces:0});
+    return h+'<section class="nfa-card"><h3>Entra con Google para empezar</h3><p>Así guardamos tu colección y tus vales. Hoy te espera un archivo gratis.</p><button type="button" class="btn block" data-nfa-login>Entrar con Google</button></section><section class="nfa-card"><h3>Los 24 archivos</h3>'+nfArchGrid(pv)+'</section>'+nfArchHow()}
   if(NF_ARCH.phase==='error'&&!D)return h+'<p class="nfa-err" role="alert">'+esc(NF_ARCH.msg||'No se pudo cargar tu colección.')+'</p><button type="button" class="btn" data-nfa-retry>Reintentar</button>';
   if(!D)return h+'<p>Cargando tu colección…</p>';
   var busy=NF_ARCH.busy?' disabled':'',pend=nfArchPend();
   h+=nfArchRes()+(NF_ARCH.err?'<p class="nfa-err" role="alert">'+esc(NF_ARCH.err)+'</p>':'');
-  h+='<section class="nfa-card"><div class="nfa-prog"><b>'+D.tengo+' de '+D.total+'</b><span>'+Math.round(D.tengo/D.total*100)+' %</span></div><progress max="'+D.total+'" value="'+D.tengo+'" aria-label="Archivos conseguidos"></progress>'+(D.tengo>=D.total?'<p>🏆 ¡Colección completa!</p>':'<p><small>Con los '+D.total+' hay un premio final de '+eur(+D.completo||0)+'.</small></p>')+'</section>';
-  if(D.portada)h+='<section class="nfa-card"><h3>🎁 Regalo de hoy</h3>'+(D.hoy?'<p>Ya abriste el de hoy. Vuelve mañana por otro.</p>':'<p>Un archivo gratis cada día.</p><button type="button" class="btn block" data-nfa-portada'+busy+'>Abrir el archivo de hoy</button>')+'</section>';
-  h+='<section class="nfa-card"><h3>📦 Archivo de tu pedido</h3><p>Cada pedido trae un archivo. Escribe el código del pedido y el móvil con el que lo hiciste.</p>'+
-    pend.map(function(x){return '<button type="button" class="btn alt block" data-nfa-pend="'+esc(x.c)+'|'+esc(x.t)+'"'+busy+'>Abrir el archivo del pedido '+esc(x.c)+'</button>'}).join('')+
-    '<form data-nfa-form="pedido"><label>Código del pedido<input name="c" autocomplete="off" maxlength="24" placeholder="Ej. NF-1234" required></label><label>Móvil<input name="t" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="600000000" required></label><button class="btn block"'+busy+'>Abrir el archivo del pedido</button></form></section>';
-  h+='<section class="nfa-card"><h3>🔑 ¿Tienes un código?</h3><form data-nfa-form="codigo"><label>Código de archivo<input name="k" autocomplete="off" maxlength="14" placeholder="FILE-XXXXXXXX" required></label><button class="btn block"'+busy+'>Canjear código</button></form></section>';
-  h+='<section class="nfa-card"><h3>Tu colección</h3><ul class="nfa-grid">'+D.archivos.map(function(a){return '<li class="nfa-'+esc(a.rareza)+(a.tengo?' on':'')+'"><i>#'+('0'+a.id).slice(-2)+'</i><b>'+(a.tengo?esc(a.nombre):'???')+'</b><small>'+esc(NF_ARCH_RN[a.rareza]||'')+(a.veces>1?' · ×'+a.veces:'')+'</small></li>'}).join('')+'</ul></section>';
+  h+='<section class="nfa-card"><div class="nfa-prog"><b>'+D.tengo+' de '+D.total+'</b><span>'+Math.round(D.tengo/D.total*100)+' %</span></div><progress max="'+D.total+'" value="'+D.tengo+'" aria-label="Archivos conseguidos"></progress>'+(D.tengo>=D.total?'<p>🏆 ¡Colección completa!</p>':'<p><small>Con los '+D.total+' hay un premio final de '+eur(+D.completo||0)+'.</small></p>')+
+    (D.portada?(D.hoy?'<p>🎁 Ya abriste el regalo de hoy. Vuelve mañana.</p>':'<button type="button" class="btn block" data-nfa-portada'+busy+'>🎁 Abrir el archivo de hoy (gratis)</button>'):'')+
+    pend.map(function(x){return '<button type="button" class="btn alt block" data-nfa-pend="'+esc(x.c)+'|'+esc(x.t)+'"'+busy+'>📦 Abrir el archivo del pedido '+esc(x.c)+'</button>'}).join('')+'</section>';
+  h+='<section class="nfa-card"><h3>Tu colección</h3>'+nfArchGrid(D.archivos)+'</section>';
   var vs=D.vales||[];
   if(vs.length)h+='<section class="nfa-card"><h3>🎟️ Mis vales de archivo</h3><ul class="nfa-vales">'+vs.map(function(v){var lab={pendiente:'Se activa al cobrar el pedido',disponible:'Disponible',reservado:'En un pedido',usado:'Usado'}[v.estado]||v.estado;return '<li><div><b>'+eur(+v.euros||0)+'</b> <code>'+esc(v.codigo)+'</code><small>'+esc(lab)+(v.estado==='disponible'?' · en pedidos de más de '+(+v.minimo||30)+' € en artículos':'')+'</small></div>'+(v.estado==='disponible'?'<button type="button" class="chip" data-nfa-vale="'+esc(v.codigo)+'">Usar</button>':'')+'</li>'}).join('')+'</ul></section>';
+  h+='<details class="nfa-card"'+(NF_ARCH.err||!D.tengo?' open':'')+'><summary>📦 Archivo de un pedido y 🔑 códigos</summary><p>Cada pedido trae un archivo. Escribe el código del pedido y el móvil con el que lo hiciste.</p><form data-nfa-form="pedido"><label>Código del pedido<input name="c" autocomplete="off" maxlength="24" placeholder="Ej. NF-1234" required></label><label>Móvil<input name="t" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="600000000" required></label><button class="btn block"'+busy+'>Abrir el archivo del pedido</button></form><p style="margin-top:14px">¿Tienes un código de archivo?</p><form data-nfa-form="codigo"><label>Código<input name="k" autocomplete="off" maxlength="14" placeholder="FILE-XXXXXXXX" required></label><button class="btn block"'+busy+'>Canjear código</button></form></details>';
   return h+nfArchHow()}
 function nfArchPaint(){var d=document.getElementById('nfArchDlg');if(!d||!d.open)return;var y=d.scrollTop,f=d.querySelector(':focus'),n=f&&f.name;d.innerHTML=nfArchHtml();d.scrollTop=y}
 function nfArchOpen(){var d=document.getElementById('nfArchDlg');if(!d){d=document.createElement('dialog');d.id='nfArchDlg';d.setAttribute('aria-labelledby','nfArchTitle');document.body.appendChild(d);
@@ -3580,7 +3602,7 @@ load().then(function(){S.gars=(S.gars||[]).filter(function(g){return GAR[g]});if
 
   /* ===== Anotador privado: solo el dueño. Se ve únicamente en un dispositivo donde ha iniciado sesión en el Prompter de esta misma dirección; el público no ve nada, tampoco con #admin. Misma interfaz que el del Prompter. ===== */
   (function(){
-    var KEY='ef.adm',NK='ef.adm.an',VER='10.51',st=null,AN={notes:[],del:{},pos:null,hidden:false,mini:false,ign:{},noted:{},open:{new:true,wait:false,chk:true,done:false}},RAD={errors:[]},U={tab:'notes',f:'all',type:'bug',src:'web',edit:null,redo:null,send:'all',sync:'',ok:0,busy:false,login:false,err:'',open:false},tm=0,DRAG=null,ST=false;
+    var KEY='ef.adm',NK='ef.adm.an',VER='10.52',st=null,AN={notes:[],del:{},pos:null,hidden:false,mini:false,ign:{},noted:{},open:{new:true,wait:false,chk:true,done:false}},RAD={errors:[]},U={tab:'notes',f:'all',type:'bug',src:'web',edit:null,redo:null,send:'all',sync:'',ok:0,busy:false,login:false,err:'',open:false},tm=0,DRAG=null,ST=false;
     try{st=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
     try{var a0=JSON.parse(localStorage.getItem(NK)||'null');if(a0&&Array.isArray(a0.notes))AN=Object.assign(AN,a0)}catch(e){}
     if(!EF.url||!EF.key||!EF.owner)return;
@@ -4386,7 +4408,7 @@ window.__web={placement:function(){return wpPlacement.apply(null,arguments)},fon
   function nodo(html){var d=document.createElement('div');d.innerHTML=html;return d.firstElementChild}
 
   /* 1 · sectores en el orden en que se compra: portada → crear → diseños → extras → proceso → opiniones → dudas → puntos */
-  var ORDEN=['personaliza','trae','archivos','pack','puesto','disenos','extras','como','insta','opiniones','grupos','dudas','gana-puntos'];
+  var ORDEN=['personaliza','archivos','trae','pack','puesto','disenos','extras','como','insta','opiniones','grupos','dudas','gana-puntos'];
   function ordenar(){var m=$('main');if(!m)return;var hay=ORDEN.map(function(i){return document.getElementById(i)}).filter(function(e){return e&&e.parentNode===m});
     var actual=[].filter.call(m.children,function(e){return hay.indexOf(e)>-1});if(actual.every(function(e,i){return e===hay[i]}))return;hay.forEach(function(e){m.appendChild(e)})}
   function menus(){
