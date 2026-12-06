@@ -965,14 +965,14 @@ header.top .nf-mobile-nav>[data-mobile-act="theme"]{width:40px;min-height:40px;p
 header.top .nf-mobile-nav>[data-mobile-act="theme"]::before{content:"🌙";font-size:18px}
 header.top .nf-mobile-nav>[data-mobile-act="theme"][aria-pressed="true"]::before{content:"☀️"}
 header.top .nf-sub{display:block;background:transparent;border-top:0}
-.nf-sub .in{display:flex;flex-wrap:wrap;gap:8px;padding:2px 10px 10px}
-.nf-grp{display:flex;flex-direction:column;gap:6px;padding:8px 8px 6px;border-radius:18px;border:1px solid #ffffff2b;background:linear-gradient(160deg,#211a4a,#14132b);min-width:0;flex:0 0 auto}
-.nf-grp[data-g="Ahorra"]{flex:1 1 auto}.nf-grp[hidden],.nf-grp[data-g="Ayuda"]{display:none}
-.nf-grp>span{font-size:9.5px;font-weight:800;letter-spacing:.11em;text-transform:uppercase;color:#b4a8e6;padding-left:6px}
-.nf-bub{display:flex;gap:2px;justify-content:space-around}
-.nf-grp a{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px;width:74px;min-height:0;padding:3px 2px;border-radius:14px;color:#f5f3ff;text-decoration:none;font-weight:700;font-size:11px;line-height:1.15;text-align:center;white-space:normal;cursor:pointer}
-.nf-grp a[hidden],.nf-grp a[data-nfb=personaliza],.nf-grp a[data-nfb=disenos],.nf-grp a[data-nfb=extras],.nf-grp a[data-nfb=como],.nf-grp a[data-nfb=grupos],.nf-grp a[data-nfb=opiniones],.nf-grp a[data-nfb=dudas]{display:none}
-.nf-grp a i{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:#2d2360;border:1px solid #ffffff33;font-style:normal;font-size:21px}
+.nf-sub .in{display:flex;flex-wrap:wrap;gap:6px;padding:2px 8px 8px}
+.nf-grp{display:flex;flex-direction:row;align-items:center;gap:4px;padding:6px 6px 6px 4px;border-radius:18px;border:1px solid #ffffff2b;background:linear-gradient(160deg,#211a4a,#14132b);min-width:0;flex:0 0 auto}
+.nf-grp{flex:1 1 auto}.nf-grp[hidden]{display:none}
+.nf-grp>span{writing-mode:vertical-rl;transform:rotate(180deg);font-size:9px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#b4a8e6;align-self:stretch;text-align:center;padding:0 2px}.nf-grp[data-g="Crea"]{order:1}.nf-grp[data-g="Artistas"]{order:2}.nf-grp[data-g="Ahorra"]{order:3}.nf-grp[data-g="Ayuda"]{order:4}
+.nf-bub{display:flex;gap:2px;justify-content:space-around;flex:1}
+.nf-grp a{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:3px;width:60px;min-height:0;padding:2px 0;border-radius:14px;color:#f5f3ff;text-decoration:none;font-weight:700;font-size:0;line-height:1.15;text-align:center;white-space:normal;cursor:pointer}.nf-grp a::after{content:attr(data-s);font-size:10px;font-weight:700}
+.nf-grp a[hidden]{display:none}
+.nf-grp a i{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#2d2360;border:1px solid #ffffff33;font-style:normal;font-size:17px}
 .nf-grp a[data-nfb=arch] i{border:2px solid var(--nf-lime,#d4f23e);box-shadow:0 0 12px #d4f23e66}
 .nf-grp a[data-nfb=pack] i{background:var(--nf-lime,#d4f23e)}
 .nf-grp a:active i,.nf-grp a.on i{background:#4a3a8c}
@@ -1775,12 +1775,13 @@ var NF_BAR=[['Crea',[['personaliza','✏️','Crear mi prenda','Empieza aquí: e
   ['Ahorra',[['','🏷️','Descuentos y amigos','Tus descuentos y tu código para invitar amigos','#descuentos','','desc'],['gana-puntos','⭐','Gana puntos','Gana puntos si otras personas compran tu diseño','#gana-puntos'],['','🗂️','Mis archivos','Colecciona 24 archivos y gana vales','#mis-archivos','','arch']]],
   ['Artistas',[['','✦','Arte propio','Presenta tu arte hecho a mano y cobra por las ventas','#tus-disenos-propios','','arte']]],
   ['Ayuda',[['como','ℹ️','Cómo funciona','Los pasos, de la idea a tu casa','#como'],['grupos','👥','Pedidos en grupo','Equipos, peñas, clases y empresas','#grupos'],['opiniones','💬','Opiniones','Lo que dicen otros clientes','#opiniones'],['dudas','❓','Dudas','Plazos, envíos y preguntas frecuentes','#dudas']]]];
+var NF_SH={personaliza:'Crear',disenos:'Diseños',extras:'Extras',pack:'Pack',desc:'Descuentos','gana-puntos':'Puntos',arch:'Archivos',arte:'Arte propio',como:'Cómo funciona',grupos:'Grupos',opiniones:'Opiniones',dudas:'Dudas'};
 function nfBarInit(){var h=document.querySelector('header.top');if(!h||h.querySelector('.nf-sub'))return;
-  h.insertAdjacentHTML('beforeend','<div class="nf-sub"><div class="in" role="navigation" aria-label="Secciones de la tienda">'+NF_BAR.map(function(g){return '<div class="nf-grp" data-g="'+g[0]+'"><span>'+g[0]+'</span><div class="nf-bub">'+g[1].map(function(x){return '<a href="'+x[4]+'"'+(x[0]?' data-sec="'+x[0]+'"':'')+(x[6]==='desc'?' data-nf-desc':'')+(x[6]==='arch'?' data-nf-arch':'')+' data-nfb="'+(x[0]||x[6])+'"'+(x[5]==='main'?' class="main"':'')+'><i aria-hidden="true">'+x[1]+'</i>'+x[2]+'</a>'}).join('')+'</div></div>'}).join('')+'</div></div>');
+  h.insertAdjacentHTML('beforeend','<div class="nf-sub"><div class="in" role="navigation" aria-label="Secciones de la tienda">'+NF_BAR.map(function(g){return '<div class="nf-grp" data-g="'+g[0]+'"><span>'+g[0]+'</span><div class="nf-bub">'+g[1].map(function(x){return '<a href="'+x[4]+'" data-s="'+(NF_SH[x[0]||x[6]]||x[2])+'"'+(x[0]?' data-sec="'+x[0]+'"':'')+(x[6]==='desc'?' data-nf-desc':'')+(x[6]==='arch'?' data-nf-arch':'')+' data-nfb="'+(x[0]||x[6])+'"'+(x[5]==='main'?' class="main"':'')+'><i aria-hidden="true">'+x[1]+'</i>'+x[2]+'</a>'}).join('')+'</div></div>'}).join('')+'</div></div>');
   nfBarSync();var m=document.querySelector('main');if(m)new MutationObserver(nfBarSync).observe(m,{childList:true});var n=0,t=setInterval(function(){nfBarSync();if(++n>20)clearInterval(t)},1000)}
 function nfBarSync(){var b=document.querySelector('.nf-sub');if(!b)return;var has={pack:document.querySelector('header.top nav [data-sec="pack"]'),'gana-puntos':document.querySelector('header.top nav .cr-nav'),extras:document.getElementById('extras'),arte:document.getElementById('tus-disenos-propios'),grupos:document.getElementById('grupos'),arch:NF_ARCH.on?document.body:null};
   b.querySelectorAll('a[data-nfb]').forEach(function(a){var k=a.dataset.nfb;if(k in has){a.hidden=!has[k];if(k==='pack'&&has.pack){var t=has.pack.textContent.replace(/^[^A-Za-z0-9]+/,'').trim();if(t&&a.lastChild.nodeType===3&&a.lastChild.textContent!==t)a.lastChild.textContent=t}}});
-  var mob=innerWidth<=760,mx={personaliza:1,disenos:1,extras:1,como:1,grupos:1,opiniones:1,dudas:1};b.querySelectorAll('.nf-grp').forEach(function(g){g.hidden=![].some.call(g.querySelectorAll('a:not([hidden])'),function(a){return !(mob&&mx[a.dataset.nfb])})})}
+  var mob=innerWidth<=760,mx={};b.querySelectorAll('.nf-grp').forEach(function(g){g.hidden=![].some.call(g.querySelectorAll('a:not([hidden])'),function(a){return !(mob&&mx[a.dataset.nfb])})})}
 addEventListener('resize',function(){if(window.nfBarSync)nfBarSync()});
 function nfBarPlace(){var h=document.querySelector('header.top'),g=h&&h.querySelector('.nf-grp[data-g="Ayuda"]'),top=h&&h.querySelector(':scope>.wrap'),inn=h&&h.querySelector('.nf-sub .in');if(!g||!top||!inn)return;
   var back=function(){if(g.parentNode===top){inn.appendChild(g);g.classList.remove('nf-top-grp')}};
@@ -3621,7 +3622,7 @@ load().then(function(){S.gars=(S.gars||[]).filter(function(g){return GAR[g]});if
 
   /* ===== Anotador privado: solo el dueño. Se ve únicamente en un dispositivo donde ha iniciado sesión en el Prompter de esta misma dirección; el público no ve nada, tampoco con #admin. Misma interfaz que el del Prompter. ===== */
   (function(){
-    var KEY='ef.adm',NK='ef.adm.an',VER='10.56',st=null,AN={notes:[],del:{},pos:null,hidden:false,mini:false,ign:{},noted:{},open:{new:true,wait:false,chk:true,done:false}},RAD={errors:[]},U={tab:'notes',f:'all',type:'bug',src:'web',edit:null,redo:null,send:'all',sync:'',ok:0,busy:false,login:false,err:'',open:false},tm=0,DRAG=null,ST=false;
+    var KEY='ef.adm',NK='ef.adm.an',VER='10.57',st=null,AN={notes:[],del:{},pos:null,hidden:false,mini:false,ign:{},noted:{},open:{new:true,wait:false,chk:true,done:false}},RAD={errors:[]},U={tab:'notes',f:'all',type:'bug',src:'web',edit:null,redo:null,send:'all',sync:'',ok:0,busy:false,login:false,err:'',open:false},tm=0,DRAG=null,ST=false;
     try{st=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
     try{var a0=JSON.parse(localStorage.getItem(NK)||'null');if(a0&&Array.isArray(a0.notes))AN=Object.assign(AN,a0)}catch(e){}
     if(!EF.url||!EF.key||!EF.owner)return;
