@@ -954,6 +954,7 @@ header.top>.wrap>.nf-grp.nf-top-grp{flex:0 0 auto;margin:0 10px;padding:3px 4px}
 .nf-mobile-nav .nfa-chip{border-color:var(--nf-lime,#d4f23e)!important;background:#26164c!important;box-shadow:0 0 10px #d4f23e55}
 main>section.s,main>section,#tus-disenos-propios,#personaliza,#pack,#trae,#grupos{scroll-margin-top:132px!important}
 header.top.nf-bar-off .nf-sub{display:none}header.top.nf-bar-off{margin-bottom:var(--nfsub,0px)}}
+@media(max-width:760px){header.top .nf-sub{display:block;background:#0c0d16;border-top:1px solid #ffffff1a}.nf-sub .in{display:grid;grid-template-columns:1fr;gap:5px;padding:6px 8px}.nf-grp{display:flex;flex-wrap:wrap;align-items:center;gap:2px;padding:3px 4px 3px 8px;border-radius:12px;border:1px solid #ffffff22;background:#161728;min-width:0}.nf-grp[hidden]{display:none}.nf-grp>span{flex:0 0 50px;font-size:9px!important;font-size:10px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:#a99ddb}.nf-grp a{display:inline-flex;align-items:center;gap:4px;min-height:34px;padding:0 5px;border-radius:9px;color:#f5f3ff;text-decoration:none;font-weight:700;font-size:12px;white-space:nowrap;cursor:pointer}.nf-grp a[hidden]{display:none}.nf-grp a i{display:none}.nf-grp a.main{background:var(--nf-lime,#d4f23e);color:#121421;font-weight:800}.nf-grp a.on{background:#35265c;box-shadow:inset 0 0 0 1px #987cf2}header.top.nf-bar-off .nf-sub{display:none}header.top.nf-bar-off{margin-bottom:var(--nfsub,0px)}}
 #nfMobileMore{width:min(92vw,420px);padding:8px;display:none;grid-template-columns:1fr 1fr;gap:6px}#nfMobileMore:popover-open{display:grid}
 #nfMobileMore a{display:grid!important;align-content:start;gap:2px;white-space:normal!important;padding:10px 11px!important;border:1px solid #ffffff22;border-radius:12px!important;background:#1d1d2c}
 #nfMobileMore a b{font-size:14px}#nfMobileMore a small{font-size:12px;opacity:.78;line-height:1.25}
@@ -1064,10 +1065,6 @@ section#archivos.nf-arch{background:linear-gradient(125deg,#0f2447,#2c2f7c)!impo
     <button type="button" popovertarget="nfMobileMore">Más <span aria-hidden="true">⌄</span></button>
     <a href="#gana-puntos" data-sec="gana-puntos" data-mobile-points hidden>⭐ Gana puntos</a>
     <a href="#tus-disenos-propios">✦ Arte propio</a>
-    <a href="#como">ℹ️ Cómo funciona</a>
-    <a href="#grupos">👥 Pedidos en grupo</a>
-    <a href="#opiniones">💬 Opiniones</a>
-    <a href="#dudas">❓ Dudas</a>
     <button type="button" data-mobile-act="assist">Asistente</button>
     <button type="button" data-mobile-act="theme" aria-pressed="false">Modo nocturno</button>
     <button type="button" data-mobile-act="cart">Mi pedido <span class="nf-mobile-count">0</span></button>
@@ -1769,7 +1766,7 @@ function nfBarPlace(){var h=document.querySelector('header.top'),g=h&&h.querySel
   if(g.parentNode!==top){top.insertBefore(g,top.querySelector('.nf-account-top')||null);g.classList.add('nf-top-grp')}
   var lg=top.querySelector('.logo');var cb=top.querySelector('#cartBtn');var tot=0,n=0;[].forEach.call(top.children,function(c){var w=c.getBoundingClientRect().width;if(w>0){tot+=w;n++}});if(tot+n*8+24>top.clientWidth||(lg&&lg.getBoundingClientRect().width<100)||(cb&&cb.getBoundingClientRect().height>60)||g.getBoundingClientRect().height>60)back()}
 nfBarInit();nfBarPlace();addEventListener('resize',nfBarPlace);addEventListener('load',nfBarPlace);setTimeout(nfBarPlace,1500);
-(function(){var y=0,h=document.querySelector('header.top');if(!h)return;addEventListener('scroll',function(){var s=scrollY;if(s>260&&s>y+4){if(!h.classList.contains('nf-bar-off')){var sb=h.querySelector('.nf-sub');if(sb&&sb.offsetHeight)h.style.setProperty('--nfsub',sb.offsetHeight+'px')}h.classList.add('nf-bar-off')}else if(s<y-4||s<120)h.classList.remove('nf-bar-off');y=s},{passive:true})})();
+(function(){var y=0,h=document.querySelector('header.top');if(!h)return;addEventListener('scroll',function(){var s=scrollY;if(s>260&&s>y+4){if(!h.classList.contains('nf-bar-off')){var sb=h.querySelector('.nf-sub');if(sb&&sb.offsetHeight)h.style.setProperty('--nfsub',sb.offsetHeight+'px')}h.classList.add('nf-bar-off')}else if((s<y-4&&(innerWidth>760||s<400))||s<120)h.classList.remove('nf-bar-off');y=s},{passive:true})})();
 function nfTraeShow(){var e=document.getElementById('trae');if(e)e.hidden=!NF_REFER}
 function nfDoneInvite(c,tel){var ig=S&&S.instagram?String(S.instagram).replace('@',''):'';return (nfArchPendAdd(c,tel)?'<div class="nf-invite"><b>🗂️ Tu pedido trae un archivo</b><span>Entra con Google y ábrelo en «Mis archivos». Los poco comunes y los raros regalan vales.</span><button type="button" class="chip" data-nf-arch>Abrir mi archivo</button></div>':'')+(NF_REFER?'<div class="nf-invite"><b>🤝 Trae a un amigo</b><span>Él tiene −10 % en su primera compra y tú un vale de 8 € por cada amigo que compre.</span><button type="button" class="chip" data-nf-desc>Ver mi código</button></div>':'')+(ig?'<p style="font-size:14px">📸 Cuando la recibas, enséñanos tu prenda en Instagram y etiqueta <b>@'+esc(ig)+'</b>.</p>':'')}
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-nf-grupo]');if(!b)return;e.preventDefault();var l=waLink('Hola, queremos hacer un pedido en grupo (equipo, peña, clase…). Somos __ personas y queremos __. ¿Me preparáis presupuesto?');if(l)window.open(l,'_blank','noopener');else say('Escríbenos por el botón de ayuda y te preparamos el presupuesto')});
@@ -3602,7 +3599,7 @@ load().then(function(){S.gars=(S.gars||[]).filter(function(g){return GAR[g]});if
 
   /* ===== Anotador privado: solo el dueño. Se ve únicamente en un dispositivo donde ha iniciado sesión en el Prompter de esta misma dirección; el público no ve nada, tampoco con #admin. Misma interfaz que el del Prompter. ===== */
   (function(){
-    var KEY='ef.adm',NK='ef.adm.an',VER='10.54',st=null,AN={notes:[],del:{},pos:null,hidden:false,mini:false,ign:{},noted:{},open:{new:true,wait:false,chk:true,done:false}},RAD={errors:[]},U={tab:'notes',f:'all',type:'bug',src:'web',edit:null,redo:null,send:'all',sync:'',ok:0,busy:false,login:false,err:'',open:false},tm=0,DRAG=null,ST=false;
+    var KEY='ef.adm',NK='ef.adm.an',VER='10.55',st=null,AN={notes:[],del:{},pos:null,hidden:false,mini:false,ign:{},noted:{},open:{new:true,wait:false,chk:true,done:false}},RAD={errors:[]},U={tab:'notes',f:'all',type:'bug',src:'web',edit:null,redo:null,send:'all',sync:'',ok:0,busy:false,login:false,err:'',open:false},tm=0,DRAG=null,ST=false;
     try{st=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
     try{var a0=JSON.parse(localStorage.getItem(NK)||'null');if(a0&&Array.isArray(a0.notes))AN=Object.assign(AN,a0)}catch(e){}
     if(!EF.url||!EF.key||!EF.owner)return;
